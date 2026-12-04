@@ -12,4 +12,5 @@
     <color name="error">#B3261E</color>
     <color name="text_on_primary_muted">#EEDFD8</color>
     <color name="how_tip_background">#FFF1DF</color>
+    <color name="how_timeline">#E7D3C3</color>
 </resources>
