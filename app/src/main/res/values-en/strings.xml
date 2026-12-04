@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Pedomon</string>
+    <string name="how_it_works">How it works</string>
+    <string name="how_title">How Pedomon works</string>
+    <string name="how_hero_title">Every step helps your companion.</string>
+    <string name="how_hero_description">Move at your own pace, earn PawCoins, and use them to care for your companion.</string>
+    <string name="how_conversion_label">THE REWARD</string>
+    <string name="how_conversion_value">%1$d steps = 1 PawCoin</string>
+    <string name="how_daily_limit">Up to %1$d PawCoins per day</string>
+    <string name="how_journey_title">Your adventure in three steps</string>
+    <string name="how_step_walk_title">1. Walk naturally</string>
+    <string name="how_step_walk_body">Your phone detects movement with its accelerometer. A walking rhythm helps filter out sudden movements.</string>
+    <string name="how_step_earn_title">2. Earn PawCoins</string>
+    <string name="how_step_earn_body">Detected steps add to your wallet. Every %1$d steps earns 1 PawCoin, up to the daily limit.</string>
+    <string name="how_step_care_title">3. Care for your companion</string>
+    <string name="how_step_care_body">Hunger and happiness change over time. Choose food or a toy in the shop to help your companion feel better.</string>
+    <string name="how_tip">Tip</string>
+    <string name="how_tip_body">Keep tracking on during your walks to count your steps even when Pedomon isn’t on screen.</string>
+
+    <string name="steps_today">steps today</string>
+    <string name="daily_earned_format">%1$d / %2$d PawCoins today</string>
+    <string name="balance_format">%1$d PawCoins</string>
+
+    <string name="pet_hunger">Hunger</string>
+    <string name="pet_happiness">Happiness</string>
+    <string name="pet_happy">Happy</string>
+    <string name="pet_hungry">Hungry</string>
+    <string name="pet_sad">Sad</string>
+    <string name="pet_happy_message">Your companion is feeling great!</string>
+    <string name="pet_hungry_message">Your companion is starting to feel hungry.</string>
+    <string name="pet_sad_message">Your companion needs you.</string>
+
+    <string name="start_tracking">Start tracking</string>
+    <string name="stop_tracking">Stop tracking</string>
+    <string name="tracking_active">Tracking active</string>
+    <string name="tracking_inactive">Tracking stopped</string>
+    <string name="tracking_error">Unable to start tracking: %1$s</string>
+    <string name="tracking_restart_note">The settings will apply the next time tracking starts.</string>
+
+    <string name="open_shop">Shop</string>
+    <string name="history">History</string>
+    <string name="settings">Settings</string>
+    <string name="shop_title">Shop</string>
+    <string name="history_title">History</string>
+    <string name="settings_title">Settings</string>
+    <string name="shop_subtitle">Spend your PawCoins to take care of your companion.</string>
+
+    <string name="buy_price">Buy • %1$d</string>
+    <string name="effect_hunger">+%1$d hunger</string>
+    <string name="effect_happiness">+%1$d happiness</string>
+    <string name="history_coins">+%1$d PawCoins</string>
+    <string name="settings_threshold_value">%1$.1f m/s²</string>
+    <string name="settings_interval_value">%1$d ms</string>
+    <string name="insufficient_coins">Not enough PawCoins.</string>
+    <string name="purchase_success">Purchase completed: %1$s</string>
+    <string name="purchase_failed">The purchase could not be completed.</string>
+    <string name="steps_format">%1$d steps</string>
+    <string name="history_empty">No history yet.</string>
+    <string name="shop_empty">No items available.</string>
+    <string name="close">Close</string>
+
+    <string name="sensor_missing_title">Accelerometer unavailable</string>
+    <string name="sensor_missing_message">This device does not have a usable accelerometer. Step tracking cannot work.</string>
+    <string name="permissions_missing_message">Step tracking requires the physical activity permission and notifications.</string>
+
+    <string name="settings_threshold">Detection sensitivity</string>
+    <string name="settings_threshold_desc">Acceleration threshold: a lower threshold detects more movement.</string>
+    <string name="settings_min_interval">Minimum interval between steps</string>
+    <string name="settings_interval_desc">Prevents counting several steps for a single movement.</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_saved">Settings saved.</string>
+    <string name="settings_info">Tracking uses the accelerometer at a moderate sampling rate to save battery. Thresholds can be adjusted for your phone.</string>
+    <string name="settings_about">Pedomon converts your steps into PawCoins. %1$d steps = 1 PawCoin, with a daily limit of %2$d PawCoins.</string>
+
+    <string name="pet_name_title">Name your companion</string>
+    <string name="pet_name_hint">Companion name</string>
+    <string name="pet_name_error">Enter a name.</string>
+    <string name="pet_create">Create</string>
+    <string name="pet_create_welcome">Welcome, %1$s!</string>
+    <string name="need_pet">Create a companion first.</string>
+
+    <string name="notification_title">Pedomon is tracking your steps</string>
+    <string name="notification_text">%1$d steps today • %2$d PawCoins</string>
+    <string name="notification_stop">Stop</string>
+    <string name="notification_channel_name">Step tracking</string>
+    <string name="notification_channel_desc">Notification for Pedomon step tracking.</string>
+
+    <string name="daily_cap_reached">Daily limit reached</string>
+    <string name="pet_decay_note">Your companion ages even when the app is closed.</string>
+    <string name="remove_pet">Remove companion</string>
+    <string name="remove_pet_title">Remove this companion?</string>
+    <string name="remove_pet_message">The companion will be removed. Your steps and PawCoins will be kept.</string>
+    <string name="remove_pet_confirm">Remove</string>
+    <string name="remove_pet_success">Companion removed.</string>
+    <string name="add_pet">Add a companion</string>
+    <string name="settings_language">Language</string>
+    <string name="language_french">Français</string>
+    <string name="language_english">English</string>
+</resources>
