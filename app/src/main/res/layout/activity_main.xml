@@ -173,9 +173,12 @@
 
                         <TextView
                             android:id="@+id/hungerLabel"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
                             android:text="@string/pet_hunger"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
@@ -183,9 +186,9 @@
                         <ProgressBar
                             android:id="@+id/hungerBar"
                             style="?android:attr/progressBarStyleHorizontal"
-                            android:layout_width="0dp"
+                            android:layout_width="@dimen/pet_stat_bar_width"
                             android:layout_height="8dp"
-                            android:layout_weight="1"
+                            android:layout_gravity="center_vertical"
                             android:max="100"
                             android:progress="80"
                             android:progressTint="@color/secondary_dark" />
@@ -200,9 +203,12 @@
 
                         <TextView
                             android:id="@+id/happinessLabel"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
                             android:text="@string/pet_happiness"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
@@ -210,9 +216,9 @@
                         <ProgressBar
                             android:id="@+id/happinessBar"
                             style="?android:attr/progressBarStyleHorizontal"
-                            android:layout_width="0dp"
+                            android:layout_width="@dimen/pet_stat_bar_width"
                             android:layout_height="8dp"
-                            android:layout_weight="1"
+                            android:layout_gravity="center_vertical"
                             android:max="100"
                             android:progress="80"
                             android:progressTint="@color/success" />
