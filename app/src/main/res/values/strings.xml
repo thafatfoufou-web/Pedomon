@@ -1,3 +1,103 @@
-<resources>
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Pedomon</string>
+    <string name="how_it_works">Comment ça marche ?</string>
+    <string name="how_title">Comment fonctionne Pedomon</string>
+    <string name="how_hero_title">Chaque pas compte pour votre compagnon.</string>
+    <string name="how_hero_description">Bougez à votre rythme, gagnez des PawCoins et utilisez-les pour prendre soin de votre compagnon.</string>
+    <string name="how_conversion_label">LA RÉCOMPENSE</string>
+    <string name="how_conversion_value">%1$d pas = 1 PawCoin</string>
+    <string name="how_daily_limit">Jusqu’à %1$d PawCoins par jour</string>
+    <string name="how_journey_title">Votre aventure, en trois étapes</string>
+    <string name="how_step_walk_title">1. Marchez naturellement</string>
+    <string name="how_step_walk_body">Le téléphone détecte vos mouvements grâce à son accéléromètre. Un rythme de marche aide à écarter les mouvements brusques.</string>
+    <string name="how_step_earn_title">2. Gagnez des PawCoins</string>
+    <string name="how_step_earn_body">Les pas détectés alimentent votre portefeuille. Chaque tranche de %1$d pas rapporte 1 PawCoin, jusqu’à la limite quotidienne.</string>
+    <string name="how_step_care_title">3. Prenez soin de votre compagnon</string>
+    <string name="how_step_care_body">La faim et le bonheur évoluent avec le temps. Choisissez de la nourriture ou un jouet dans la boutique pour l’aider à retrouver la forme.</string>
+    <string name="how_tip">Astuce</string>
+    <string name="how_tip_body">Laissez le suivi activé pendant vos promenades pour continuer à compter vos pas, même lorsque Pedomon n’est pas à l’écran.</string>
+    <string name="how_icon_walk" translatable="false">👟</string>
+    <string name="how_icon_coin" translatable="false">🪙</string>
+    <string name="how_icon_pet" translatable="false">🐾</string>
+
+    <string name="steps_today">pas aujourd\'hui</string>
+    <string name="daily_earned_format">%1$d / %2$d PawCoins aujourd\'hui</string>
+    <string name="balance_format">%1$d PawCoins</string>
+
+    <string name="pet_hunger">Faim</string>
+    <string name="pet_happiness">Bonheur</string>
+    <string name="pet_happy">Heureux</string>
+    <string name="pet_hungry">Affamé</string>
+    <string name="pet_sad">Triste</string>
+    <string name="pet_happy_message">Votre compagnon est en pleine forme !</string>
+    <string name="pet_hungry_message">Votre compagnon commence à avoir faim.</string>
+    <string name="pet_sad_message">Votre compagnon a besoin de vous.</string>
+
+    <string name="start_tracking">Démarrer le suivi</string>
+    <string name="stop_tracking">Arrêter le suivi</string>
+    <string name="tracking_active">Suivi actif</string>
+    <string name="tracking_inactive">Suivi arrêté</string>
+    <string name="tracking_error">Impossible de démarrer le suivi : %1$s</string>
+    <string name="tracking_restart_note">Les réglages s\'appliquent au prochain démarrage du suivi.</string>
+
+    <string name="open_shop">Boutique</string>
+    <string name="history">Historique</string>
+    <string name="settings">Réglages</string>
+    <string name="shop_title">Boutique</string>
+    <string name="history_title">Historique</string>
+    <string name="settings_title">Réglages</string>
+    <string name="shop_subtitle">Dépensez vos PawCoins pour prendre soin de votre compagnon.</string>
+
+    <string name="buy_price">Acheter • %1$d</string>
+    <string name="effect_hunger" tools:ignore="PluralsCandidate">+%1$d faim</string>
+    <string name="effect_happiness" tools:ignore="PluralsCandidate">+%1$d bonheur</string>
+    <string name="history_coins">+%1$d PawCoins</string>
+    <string name="settings_threshold_value">%1$.1f m/s²</string>
+    <string name="settings_interval_value">%1$d ms</string>
+    <string name="insufficient_coins">Pas assez de PawCoins.</string>
+    <string name="purchase_success">Achat effectué : %1$s</string>
+    <string name="purchase_failed">L\'achat n\'a pas pu être effectué.</string>
+    <string name="steps_format" tools:ignore="PluralsCandidate">%1$d pas</string>
+    <string name="history_empty">Aucun historique pour le moment.</string>
+    <string name="shop_empty">Aucun article disponible.</string>
+    <string name="close">Fermer</string>
+
+    <string name="sensor_missing_title">Accéléromètre indisponible</string>
+    <string name="sensor_missing_message">Cet appareil ne possède pas d\'accéléromètre utilisable. Le suivi des pas ne peut pas fonctionner.</string>
+    <string name="permissions_missing_message">Le suivi des pas nécessite l\'autorisation d\'activité physique et les notifications.</string>
+
+    <string name="settings_threshold">Sensibilité de détection</string>
+    <string name="settings_threshold_desc">Seuil d\'accélération : un seuil plus bas détecte plus de mouvements.</string>
+    <string name="settings_min_interval">Intervalle minimum entre deux pas</string>
+    <string name="settings_interval_desc">Évite de compter plusieurs pas pour un seul mouvement.</string>
+    <string name="settings_save">Enregistrer</string>
+    <string name="settings_saved">Réglages enregistrés.</string>
+    <string name="settings_info">Le suivi utilise l\'accéléromètre avec un taux d\'échantillonnage modéré pour économiser la batterie. Les seuils peuvent être ajustés selon votre téléphone.</string>
+    <string name="settings_about" tools:ignore="PluralsCandidate">Pedomon convertit vos pas en PawCoins. %1$d pas = 1 PawCoin, avec un plafond de %2$d PawCoins par jour.</string>
+
+    <string name="pet_name_title">Nommer votre compagnon</string>
+    <string name="pet_name_hint">Nom du compagnon</string>
+    <string name="pet_name_error">Entrez un nom.</string>
+    <string name="pet_create">Créer</string>
+    <string name="pet_create_welcome">Bienvenue à %1$s !</string>
+    <string name="need_pet">Créez d\'abord un compagnon.</string>
+
+    <string name="notification_title">Pedomon suit vos pas</string>
+    <string name="notification_text" tools:ignore="PluralsCandidate">%1$d pas aujourd\'hui • %2$d PawCoins</string>
+    <string name="notification_stop">Arrêter</string>
+    <string name="notification_channel_name">Suivi des pas</string>
+    <string name="notification_channel_desc">Notification du service de suivi des pas de Pedomon.</string>
+
+    <string name="daily_cap_reached">Plafond quotidien atteint</string>
+    <string name="pet_decay_note">Votre compagnon vieillit même quand l\'application est fermée.</string>
+    <string name="remove_pet">Supprimer le compagnon</string>
+    <string name="remove_pet_title">Supprimer ce compagnon ?</string>
+    <string name="remove_pet_message">Le compagnon sera retiré. Vos pas et vos PawCoins seront conservés.</string>
+    <string name="remove_pet_confirm">Supprimer</string>
+    <string name="remove_pet_success">Compagnon supprimé.</string>
+    <string name="add_pet">Ajouter un compagnon</string>
+    <string name="settings_language">Langue</string>
+    <string name="language_french">Français</string>
+    <string name="language_english">English</string>
 </resources>
