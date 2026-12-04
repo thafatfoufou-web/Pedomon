@@ -63,11 +63,22 @@ public class MainActivity extends AppCompatActivity {
     private boolean petDialogShowing = false;
     private boolean sensorDialogShowing = false;
     private boolean receiverRegistered = false;
+    private boolean pendingTrackingStart = false;
 
     private final ActivityResultLauncher<String[]> permissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),
                     result -> {
-                        // L'application continue de fonctionner même si les autorisations sont refusées.
+                        if (!pendingTrackingStart) {
+                            return;
+                        }
+                        pendingTrackingStart = false;
+                        if (hasTrackingPermissions()) {
+                            startTrackingService();
+                        } else {
+                            Toast.makeText(this, R.string.permissions_missing_message,
+                                    Toast.LENGTH_LONG).show();
+                            setTrackingEnabled(false);
+                        }
                     });
 
     private final BroadcastReceiver stepReceiver = new BroadcastReceiver() {
@@ -128,7 +139,6 @@ public class MainActivity extends AppCompatActivity {
         dailyProgress.setMax(Constants.DAILY_COIN_CAP);
 
         checkSensor();
-        requestNeededPermissions();
 
         trackingButton.setOnClickListener(v -> {
             if (StepTrackingService.isRunning) {
@@ -227,16 +237,24 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void requestNeededPermissions() {
+    private String[] missingTrackingPermissions() {
         List<String> permissions = new ArrayList<>();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                && ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACTIVITY_RECOGNITION)
+                != PackageManager.PERMISSION_GRANTED) {
+            permissions.add(Manifest.permission.ACTIVITY_RECOGNITION);
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
             permissions.add(Manifest.permission.POST_NOTIFICATIONS);
         }
-        if (!permissions.isEmpty()) {
-            permissionLauncher.launch(permissions.toArray(new String[0]));
-        }
+        return permissions.toArray(new String[0]);
+    }
+
+    private boolean hasTrackingPermissions() {
+        return missingTrackingPermissions().length == 0;
     }
 
     private void startTracking() {
@@ -247,6 +265,16 @@ public class MainActivity extends AppCompatActivity {
         if (StepTrackingService.isRunning) {
             return;
         }
+        String[] permissions = missingTrackingPermissions();
+        if (permissions.length > 0) {
+            pendingTrackingStart = true;
+            permissionLauncher.launch(permissions);
+            return;
+        }
+        startTrackingService();
+    }
+
+    private void startTrackingService() {
         try {
             Intent intent = new Intent(this, StepTrackingService.class);
             intent.setAction(StepTrackingService.ACTION_START);
