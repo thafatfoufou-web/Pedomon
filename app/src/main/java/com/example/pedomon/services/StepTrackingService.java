@@ -7,13 +7,16 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ServiceInfo;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
+import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
+import androidx.core.app.ServiceCompat;
 
 import com.example.pedomon.R;
 import com.example.pedomon.activities.MainActivity;
@@ -74,7 +77,13 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
 
     private void startTracking() {
         try {
-            startForeground(NOTIFICATION_ID, buildNotification(0));
+            Notification notification = buildNotification(0);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                ServiceCompat.startForeground(this, NOTIFICATION_ID, notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH);
+            } else {
+                startForeground(NOTIFICATION_ID, notification);
+            }
         } catch (Exception e) {
             Log.e(TAG, "Impossible de démarrer le service de premier plan", e);
             sendError(e.getMessage() == null ? "service indisponible" : e.getMessage());
