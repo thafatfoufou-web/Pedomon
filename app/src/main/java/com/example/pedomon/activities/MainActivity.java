@@ -1,6 +1,7 @@
 package com.example.pedomon.activities;
 
 import android.Manifest;
+import android.animation.ObjectAnimator;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -8,14 +9,17 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.Typeface;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
+import android.media.AudioManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -38,17 +42,20 @@ import com.example.pedomon.models.Species;
 import com.example.pedomon.repository.PedomonRepository;
 import com.example.pedomon.services.PetAlertWorker;
 import com.example.pedomon.services.StepTrackingService;
+import com.example.pedomon.utils.BatteryHelper;
 import com.example.pedomon.utils.Constants;
 import com.example.pedomon.utils.Inventory;
+import com.example.pedomon.utils.MusicPlayer;
 import com.example.pedomon.utils.PetRules;
 import com.example.pedomon.utils.Petting;
+import com.example.pedomon.utils.SoundEffects;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
-import com.example.pedomon.utils.BatteryHelper;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Random;
 
@@ -64,6 +71,9 @@ public class MainActivity extends AppCompatActivity {
     private FrameLayout petContainer;
     private final Random random = new Random();
     private boolean tiredHintShown = false;
+    private ObjectAnimator idleAnimator;
+    private ObjectAnimator zzzAnimator;
+    private TextView zzzView;
     private ImageView petImage;
     private TextView petName;
     private TextView petState;
@@ -141,6 +151,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
 
         repository = PedomonRepository.getInstance(this);
         preferences = getSharedPreferences(Constants.PREFS_NAME, MODE_PRIVATE);
@@ -200,11 +211,13 @@ public class MainActivity extends AppCompatActivity {
         ContextCompat.registerReceiver(this, stepReceiver, filter,
                 ContextCompat.RECEIVER_NOT_EXPORTED);
         receiverRegistered = true;
+        SoundEffects.load(this);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        MusicPlayer.start(this);
         NotificationManagerCompat.from(this).cancel(PetAlertWorker.NOTIFICATION_ID);
         updateLocalizedTexts();
         refreshAll();
@@ -237,6 +250,9 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onStop() {
+        MusicPlayer.stop();
+        SoundEffects.release();
+        stopIdleAnimation();
         if (receiverRegistered) {
             unregisterReceiver(stepReceiver);
             receiverRegistered = false;
@@ -400,13 +416,14 @@ public class MainActivity extends AppCompatActivity {
 
         Species species = Species.current(this);
         String state = PetRules.getState(pet.getHunger(), pet.getHappiness());
+        boolean sleeping = PetRules.STATE_HAPPY.equals(state) && isNight();
         int image;
         int stateRes;
         int messageRes;
         if (PetRules.STATE_HAPPY.equals(state)) {
             image = species.happy;
-            stateRes = R.string.pet_happy;
-            messageRes = R.string.pet_happy_message;
+            stateRes = sleeping ? R.string.pet_sleeping : R.string.pet_happy;
+            messageRes = sleeping ? R.string.pet_sleeping_message : R.string.pet_happy_message;
         } else if (PetRules.STATE_HUNGRY.equals(state)) {
             image = species.hungry;
             stateRes = R.string.pet_hungry;
@@ -422,6 +439,85 @@ public class MainActivity extends AppCompatActivity {
         petMessage.setText(messageRes);
         petTrait.setText(species.traitRes);
         petContainer.setContentDescription(getString(stateRes));
+        updateIdleAnimation(state, sleeping);
+    }
+
+    private boolean isNight() {
+        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        return hour >= 22 || hour < 7;
+    }
+
+    /** Petit balancement permanent, arrêté quand l'écran n'est plus visible. */
+    private void updateIdleAnimation(String state, boolean sleeping) {
+        stopIdleAnimation();
+        float density = getResources().getDisplayMetrics().density;
+        float amplitude;
+        long duration;
+        if (sleeping) {
+            amplitude = 2f;
+            duration = 3600;
+        } else if (PetRules.STATE_SAD.equals(state)) {
+            amplitude = 1.5f;
+            duration = 3200;
+        } else if (PetRules.STATE_HUNGRY.equals(state)) {
+            amplitude = 3f;
+            duration = 1300;
+        } else {
+            amplitude = 4f;
+            duration = 2000;
+        }
+        idleAnimator = ObjectAnimator.ofFloat(petImage, View.TRANSLATION_Y,
+                0f, -amplitude * density);
+        idleAnimator.setDuration(duration);
+        idleAnimator.setRepeatCount(ObjectAnimator.INFINITE);
+        idleAnimator.setRepeatMode(ObjectAnimator.REVERSE);
+        idleAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
+        idleAnimator.start();
+
+        petImage.setAlpha(sleeping ? 0.8f : 1f);
+        if (sleeping) {
+            showZzz(density);
+        }
+    }
+
+    private void showZzz(float density) {
+        if (zzzView == null) {
+            zzzView = new TextView(this);
+            zzzView.setText("Zzz");
+            zzzView.setTextSize(16);
+            zzzView.setTypeface(null, Typeface.BOLD);
+            zzzView.setTextColor(getColor(R.color.secondary_dark));
+            zzzView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP | Gravity.END);
+            params.topMargin = (int) (4 * density);
+            params.rightMargin = (int) (4 * density);
+            petContainer.addView(zzzView, params);
+        }
+        zzzView.setVisibility(View.VISIBLE);
+        zzzAnimator = ObjectAnimator.ofFloat(zzzView, View.ALPHA, 0.1f, 1f);
+        zzzAnimator.setDuration(1500);
+        zzzAnimator.setRepeatCount(ObjectAnimator.INFINITE);
+        zzzAnimator.setRepeatMode(ObjectAnimator.REVERSE);
+        zzzAnimator.start();
+    }
+
+    private void stopIdleAnimation() {
+        if (idleAnimator != null) {
+            idleAnimator.cancel();
+            idleAnimator = null;
+        }
+        if (zzzAnimator != null) {
+            zzzAnimator.cancel();
+            zzzAnimator = null;
+        }
+        if (zzzView != null) {
+            zzzView.setVisibility(View.GONE);
+        }
+        petImage.setTranslationY(0f);
+        petImage.setAlpha(1f);
     }
 
     private void bouncePet() {
@@ -441,6 +537,7 @@ public class MainActivity extends AppCompatActivity {
         if (Petting.consume(this)) {
             tiredHintShown = false;
             spawnHeart();
+            SoundEffects.play(this, Species.current(this).id);
             repository.petPet(Petting.HAPPINESS_PER_PET, pet -> {
                 if (pet != null && !isFinishing() && !isDestroyed()) {
                     displayPet(pet);

@@ -27,13 +27,16 @@
     <string name="pet_happy">Heureux</string>
     <string name="pet_hungry">Affamé</string>
     <string name="pet_sad">Triste</string>
+    <string name="pet_sleeping">Endormi</string>
     <string name="pet_happy_message">Votre compagnon est en pleine forme !</string>
     <string name="pet_hungry_message">Votre compagnon commence à avoir faim.</string>
     <string name="pet_sad_message">Votre compagnon a besoin de vous.</string>
+    <string name="pet_sleeping_message">Chut, votre compagnon fait de beaux rêves.</string>
 
     <string name="start_tracking">Démarrer le suivi</string>
     <string name="stop_tracking">Arrêter le suivi</string>
     <string name="tracking_active">Suivi actif</string>
+    <string name="tracking_active_eco">Suivi actif (mode économie)</string>
     <string name="tracking_inactive">Suivi arrêté</string>
     <string name="tracking_error">Impossible de démarrer le suivi : %1$s</string>
     <string name="tracking_restart_note">Les réglages s\'appliquent au prochain démarrage du suivi.</string>
@@ -72,6 +75,9 @@
     <string name="settings_saved">Réglages enregistrés.</string>
     <string name="settings_info">Le suivi utilise l\'accéléromètre avec un taux d\'échantillonnage modéré pour économiser la batterie. Les seuils peuvent être ajustés selon votre téléphone.</string>
     <string name="settings_about" tools:ignore="PluralsCandidate">Pedomon convertit vos pas en PawCoins. %1$d pas = 1 PawCoin, avec un plafond de %2$d PawCoins par jour.</string>
+    <string name="settings_sound">Bruitages des animaux</string>
+    <string name="settings_music">Musique de fond</string>
+    <string name="settings_audio_note">La musique se coupe quand l\'écran n\'est pas visible et en mode économie de batterie.</string>
 
     <string name="pet_name_title">Nommer votre compagnon</string>
     <string name="pet_name_hint">Nom du compagnon</string>
@@ -146,7 +152,6 @@
     <string name="notif_sad_text">Un câlin ou un jouet lui remonterait le moral.</string>
 
     <string name="eco_mode_label">Mode économie</string>
-    <string name="tracking_active_eco">Suivi actif (mode économie)</string>
     <string name="battery_paused_title">Suivi mis en pause</string>
     <string name="battery_paused_text">Batterie presque vide. Relancez le suivi après la recharge.</string>
 </resources>

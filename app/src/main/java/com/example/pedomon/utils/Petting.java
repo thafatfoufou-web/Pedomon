@@ -12,6 +12,7 @@ public class Petting {
     private static final String KEY_CHARGES = "pet_charges";
     private static final String KEY_TIME = "pet_charges_time";
 
+    /** Consomme une charge si possible. Renvoie false si le compagnon est fatigué. */
     public static boolean consume(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(
                 Constants.PREFS_NAME, Context.MODE_PRIVATE);

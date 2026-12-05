@@ -27,13 +27,16 @@
     <string name="pet_happy">Happy</string>
     <string name="pet_hungry">Hungry</string>
     <string name="pet_sad">Sad</string>
+    <string name="pet_sleeping">Asleep</string>
     <string name="pet_happy_message">Your companion is feeling great!</string>
     <string name="pet_hungry_message">Your companion is starting to feel hungry.</string>
     <string name="pet_sad_message">Your companion needs you.</string>
+    <string name="pet_sleeping_message">Shh, your companion is having sweet dreams.</string>
 
     <string name="start_tracking">Start tracking</string>
     <string name="stop_tracking">Stop tracking</string>
     <string name="tracking_active">Tracking active</string>
+    <string name="tracking_active_eco">Tracking active (eco mode)</string>
     <string name="tracking_inactive">Tracking stopped</string>
     <string name="tracking_error">Unable to start tracking: %1$s</string>
     <string name="tracking_restart_note">The settings will apply the next time tracking starts.</string>
@@ -72,6 +75,9 @@
     <string name="settings_saved">Settings saved.</string>
     <string name="settings_info">Tracking uses the accelerometer at a moderate sampling rate to save battery. Thresholds can be adjusted for your phone.</string>
     <string name="settings_about">Pedomon converts your steps into PawCoins. %1$d steps = 1 PawCoin, with a daily limit of %2$d PawCoins.</string>
+    <string name="settings_sound">Animal sounds</string>
+    <string name="settings_music">Background music</string>
+    <string name="settings_audio_note">Music stops when the screen isn\'t visible and in battery saver mode.</string>
 
     <string name="pet_name_title">Name your companion</string>
     <string name="pet_name_hint">Companion name</string>
@@ -146,7 +152,6 @@
     <string name="notif_sad_text">A cuddle or a toy would cheer it up.</string>
 
     <string name="eco_mode_label">Eco mode</string>
-    <string name="tracking_active_eco">Tracking active (eco mode)</string>
     <string name="battery_paused_title">Tracking paused</string>
     <string name="battery_paused_text">Battery almost empty. Restart tracking after charging.</string>
 </resources>

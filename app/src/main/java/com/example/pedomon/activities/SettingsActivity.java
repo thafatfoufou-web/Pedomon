@@ -13,10 +13,12 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.pedomon.PedomonApplication;
 import com.example.pedomon.R;
+import com.example.pedomon.utils.AudioSettings;
 import com.example.pedomon.utils.Constants;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 public class SettingsActivity extends AppCompatActivity {
 
@@ -111,6 +113,12 @@ public class SettingsActivity extends AppCompatActivity {
 
         saveButton.setOnClickListener(v -> saveSettings());
 
+        MaterialSwitch soundSwitch = findViewById(R.id.soundSwitch);
+        MaterialSwitch musicSwitch = findViewById(R.id.musicSwitch);
+        soundSwitch.setChecked(AudioSettings.isSoundOn(this));
+        musicSwitch.setChecked(AudioSettings.isMusicOn(this));
+        soundSwitch.setOnCheckedChangeListener((b, on) -> AudioSettings.setSoundOn(this, on));
+        musicSwitch.setOnCheckedChangeListener((b, on) -> AudioSettings.setMusicOn(this, on));
     }
 
     @Override
@@ -137,6 +145,9 @@ public class SettingsActivity extends AppCompatActivity {
         aboutText.setText(getString(R.string.settings_about,
                 Constants.STEPS_PER_COIN, Constants.DAILY_COIN_CAP));
         saveButton.setText(R.string.settings_save);
+        ((TextView) findViewById(R.id.soundSwitch)).setText(R.string.settings_sound);
+        ((TextView) findViewById(R.id.musicSwitch)).setText(R.string.settings_music);
+        ((TextView) findViewById(R.id.audioNote)).setText(R.string.settings_audio_note);
         updateThresholdLabel();
         updateIntervalLabel();
     }
