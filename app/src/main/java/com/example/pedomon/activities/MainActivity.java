@@ -12,12 +12,19 @@ import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import android.view.Gravity;
+import android.widget.FrameLayout;
+import com.example.pedomon.utils.Petting;
+import java.util.Random;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -28,6 +35,7 @@ import androidx.core.content.ContextCompat;
 
 import com.example.pedomon.R;
 import com.example.pedomon.database.PetEntity;
+import com.example.pedomon.models.Species;
 import com.example.pedomon.repository.PedomonRepository;
 import com.example.pedomon.services.StepTrackingService;
 import com.example.pedomon.utils.Constants;
@@ -49,18 +57,25 @@ public class MainActivity extends AppCompatActivity {
     private TextView coinsValue;
     private TextView dailyEarned;
     private ProgressBar dailyProgress;
+    private FrameLayout petContainer;
+    private final Random random = new Random();
+    private boolean tiredHintShown = false;
     private ImageView petImage;
     private TextView petName;
     private TextView petState;
     private TextView petMessage;
+    private TextView petTrait;
     private ProgressBar hungerBar;
     private ProgressBar happinessBar;
     private MaterialButton removePetButton;
     private MaterialButton trackingButton;
     private TextView trackingStatus;
 
+    private PetEntity currentPet;
+
     private boolean sensorAvailable = true;
     private boolean petDialogShowing = false;
+    private boolean speciesDialogShowing = false;
     private boolean sensorDialogShowing = false;
     private boolean receiverRegistered = false;
     private boolean pendingTrackingStart = false;
@@ -126,10 +141,12 @@ public class MainActivity extends AppCompatActivity {
         coinsValue = findViewById(R.id.coinsValue);
         dailyEarned = findViewById(R.id.dailyEarned);
         dailyProgress = findViewById(R.id.dailyProgress);
+        petContainer = findViewById(R.id.petContainer);
         petImage = findViewById(R.id.petImage);
         petName = findViewById(R.id.petName);
         petState = findViewById(R.id.petState);
         petMessage = findViewById(R.id.petMessage);
+        petTrait = findViewById(R.id.petTrait);
         hungerBar = findViewById(R.id.hungerBar);
         happinessBar = findViewById(R.id.happinessBar);
         removePetButton = findViewById(R.id.removePetButton);
@@ -137,6 +154,8 @@ public class MainActivity extends AppCompatActivity {
         trackingStatus = findViewById(R.id.trackingStatus);
 
         dailyProgress.setMax(Constants.DAILY_COIN_CAP);
+
+        petContainer.setOnClickListener(v -> petPet());
 
         checkSensor();
 
@@ -327,7 +346,7 @@ public class MainActivity extends AppCompatActivity {
             }
             if (pet == null) {
                 removePetButton.setVisibility(View.GONE);
-                showCreatePetDialog();
+                showPickSpeciesDialog();
             } else {
                 displayPet(pet);
             }
@@ -345,28 +364,82 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void displayPet(PetEntity pet) {
+        currentPet = pet;
         removePetButton.setVisibility(View.VISIBLE);
         petName.setText(pet.getName());
         hungerBar.setProgress(Math.round(pet.getHunger()));
         happinessBar.setProgress(Math.round(pet.getHappiness()));
 
+        Species species = Species.current(this);
         String state = PetRules.getState(pet.getHunger(), pet.getHappiness());
+        int image;
+        int stateRes;
+        int messageRes;
         if (PetRules.STATE_HAPPY.equals(state)) {
-            petImage.setImageResource(R.drawable.pet_happy);
-            petState.setText(R.string.pet_happy);
-            petMessage.setText(R.string.pet_happy_message);
-            petImage.setContentDescription(getString(R.string.pet_happy));
+            image = species.happy;
+            stateRes = R.string.pet_happy;
+            messageRes = R.string.pet_happy_message;
         } else if (PetRules.STATE_HUNGRY.equals(state)) {
-            petImage.setImageResource(R.drawable.pet_hungry);
-            petState.setText(R.string.pet_hungry);
-            petMessage.setText(R.string.pet_hungry_message);
-            petImage.setContentDescription(getString(R.string.pet_hungry));
+            image = species.hungry;
+            stateRes = R.string.pet_hungry;
+            messageRes = R.string.pet_hungry_message;
         } else {
-            petImage.setImageResource(R.drawable.pet_sad);
-            petState.setText(R.string.pet_sad);
-            petMessage.setText(R.string.pet_sad_message);
-            petImage.setContentDescription(getString(R.string.pet_sad));
+            image = species.sad;
+            stateRes = R.string.pet_sad;
+            messageRes = R.string.pet_sad_message;
         }
+
+        petImage.setImageResource(image);
+        petState.setText(stateRes);
+        petMessage.setText(messageRes);
+        petTrait.setText(species.traitRes);
+        petContainer.setContentDescription(getString(stateRes));
+    }
+
+    private void bouncePet() {
+        petImage.animate().cancel();
+        petImage.animate().scaleX(1.12f).scaleY(1.12f).setDuration(100)
+                .withEndAction(() -> petImage.animate()
+                        .scaleX(1f).scaleY(1f).setDuration(100).start())
+                .start();
+    }
+
+    private void petPet() {
+        bouncePet();
+        petContainer.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+        if (currentPet == null) {
+            return;
+        }
+        if (Petting.consume(this)) {
+            tiredHintShown = false;
+            spawnHeart();
+            repository.petPet(Petting.HAPPINESS_PER_PET, pet -> {
+                if (pet != null && !isFinishing() && !isDestroyed()) {
+                    displayPet(pet);
+                }
+            });
+        } else if (!tiredHintShown) {
+            tiredHintShown = true;
+            Toast.makeText(this, R.string.pet_tired, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void spawnHeart() {
+        float density = getResources().getDisplayMetrics().density;
+        int size = (int) (22 * density);
+        ImageView heart = new ImageView(this);
+        heart.setImageResource(R.drawable.ic_heart);
+        heart.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                size, size, Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+        params.topMargin = (int) (45 * density);
+        petContainer.addView(heart, params);
+
+        heart.setTranslationX((random.nextFloat() - 0.5f) * 50 * density);
+        heart.animate().translationY(-45 * density).alpha(0f).setDuration(700)
+                .withEndAction(() -> petContainer.removeView(heart))
+                .start();
     }
 
     private void confirmRemovePet() {
@@ -383,6 +456,38 @@ public class MainActivity extends AppCompatActivity {
                             }
                         }))
                 .show();
+    }
+
+    private void showPickSpeciesDialog() {
+        if (speciesDialogShowing || petDialogShowing || isFinishing()) {
+            return;
+        }
+        speciesDialogShowing = true;
+
+        View view = LayoutInflater.from(this).inflate(R.layout.dialog_pick_species, null);
+        LinearLayout list = view.findViewById(R.id.speciesList);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.pick_species_title)
+                .setView(view)
+                .setCancelable(false)
+                .create();
+
+        for (Species species : Species.ALL) {
+            View card = LayoutInflater.from(this).inflate(R.layout.item_species, list, false);
+            ((ImageView) card.findViewById(R.id.speciesImage)).setImageResource(species.happy);
+            ((TextView) card.findViewById(R.id.speciesName)).setText(species.nameRes);
+            ((TextView) card.findViewById(R.id.speciesTrait)).setText(species.traitRes);
+            card.setOnClickListener(v -> {
+                Species.save(this, species);
+                dialog.dismiss();
+                showCreatePetDialog();
+            });
+            list.addView(card);
+        }
+
+        dialog.setOnDismissListener(d -> speciesDialogShowing = false);
+        dialog.show();
     }
 
     private void showCreatePetDialog() {

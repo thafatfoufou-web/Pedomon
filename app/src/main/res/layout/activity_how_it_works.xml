@@ -84,30 +84,15 @@
                         android:orientation="vertical"
                         android:padding="16dp">
 
-                        <LinearLayout
+                        <TextView
+                            android:id="@+id/howConversionLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/howConversionLabel"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:letterSpacing="0.1"
-                                android:text="@string/how_conversion_label"
-                                android:textColor="@color/text_on_primary_muted"
-                                android:textSize="10sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:importantForAccessibility="no"
-                                android:text="@string/how_icon_coin"
-                                android:textSize="13sp" />
-                        </LinearLayout>
+                            android:letterSpacing="0.1"
+                            android:text="@string/how_conversion_label"
+                            android:textColor="@color/text_on_primary_muted"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/howConversionValue"
@@ -173,14 +158,14 @@
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
-                            <TextView
+                            <ImageView
                                 android:layout_width="44dp"
                                 android:layout_height="44dp"
                                 android:background="@drawable/bg_how_step_number"
-                                android:gravity="center"
                                 android:importantForAccessibility="no"
-                                android:text="@string/how_icon_walk"
-                                android:textSize="24sp" />
+                                android:padding="11dp"
+                                android:src="@drawable/ic_how_walk"
+                                android:tint="@color/primary" />
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -217,14 +202,14 @@
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
-                            <TextView
+                            <ImageView
                                 android:layout_width="44dp"
                                 android:layout_height="44dp"
                                 android:background="@drawable/bg_how_step_number"
-                                android:gravity="center"
                                 android:importantForAccessibility="no"
-                                android:text="@string/how_icon_coin"
-                                android:textSize="24sp" />
+                                android:padding="11dp"
+                                android:src="@drawable/ic_how_coin"
+                                android:tint="@color/primary" />
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -261,14 +246,14 @@
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
-                            <TextView
+                            <ImageView
                                 android:layout_width="44dp"
                                 android:layout_height="44dp"
                                 android:background="@drawable/bg_how_step_number"
-                                android:gravity="center"
                                 android:importantForAccessibility="no"
-                                android:text="@string/how_icon_pet"
-                                android:textSize="24sp" />
+                                android:padding="11dp"
+                                android:src="@drawable/ic_how_care"
+                                android:tint="@color/primary" />
 
                             <LinearLayout
                                 android:layout_width="0dp"

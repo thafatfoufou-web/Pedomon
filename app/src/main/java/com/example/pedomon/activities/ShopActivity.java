@@ -14,9 +14,13 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.pedomon.R;
 import com.example.pedomon.adapters.ShopAdapter;
 import com.example.pedomon.models.ShopItem;
+import com.example.pedomon.models.Species;
 import com.example.pedomon.repository.PedomonRepository;
 import com.example.pedomon.utils.Constants;
 import com.google.android.material.appbar.MaterialToolbar;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ShopActivity extends AppCompatActivity {
 
@@ -38,12 +42,15 @@ public class ShopActivity extends AppCompatActivity {
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
+        List<ShopItem> items = new ArrayList<>(Species.current(this).specialItems(this));
+        items.addAll(Constants.SHOP_ITEMS);
+
         RecyclerView shopList = findViewById(R.id.shopList);
         shopList.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new ShopAdapter(Constants.SHOP_ITEMS, this::buyItem);
+        adapter = new ShopAdapter(items, this::buyItem);
         shopList.setAdapter(adapter);
 
-        if (Constants.SHOP_ITEMS.isEmpty()) {
+        if (items.isEmpty()) {
             emptyView.setVisibility(View.VISIBLE);
         }
     }

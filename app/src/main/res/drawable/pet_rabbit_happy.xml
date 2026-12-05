@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path android:fillColor="#FFF1E0" android:pathData="M60,60m-58,0a58,58 0,1 1,116 0a58,58 0,1 1,-116 0"/>
+    <path android:fillColor="#BDB2A6" android:pathData="M44,24 m-9,0 a9,22 0 1,0 18,0 a9,22 0 1,0 -18,0"/>
+    <path android:fillColor="#BDB2A6" android:pathData="M76,24 m-9,0 a9,22 0 1,0 18,0 a9,22 0 1,0 -18,0"/>
+    <path android:fillColor="#F2B8C0" android:pathData="M44,26 m-4.5,0 a4.5,15 0 1,0 9,0 a4.5,15 0 1,0 -9,0"/>
+    <path android:fillColor="#F2B8C0" android:pathData="M76,26 m-4.5,0 a4.5,15 0 1,0 9,0 a4.5,15 0 1,0 -9,0"/>
+    <path android:fillColor="#BDB2A6" android:pathData="M60,100 a36,36 0 1,0 0,-72 a36,36 0 1,0 0,72"/>
+    <path android:fillColor="#F5EFE8" android:pathData="M60,96 a18,18 0 1,0 0,-36 a18,18 0 1,0 0,36"/>
+    <path android:fillColor="#3E2723" android:pathData="M46,58 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0"/>
+    <path android:fillColor="#3E2723" android:pathData="M74,58 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M45,56 m-1.6,0 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M73,56 m-1.6,0 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0"/>
+    <path android:fillColor="#E57B8E" android:pathData="M60,69 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0"/>
+    <path android:fillColor="#FFFFFF" android:strokeColor="#D9CFC4" android:strokeWidth="1" android:pathData="M56,82 L64,82 L64,91 L56,91 Z"/>
+    <path android:fillColor="@android:color/transparent" android:pathData="M52,79 Q60,87 68,79" android:strokeColor="#3E2723" android:strokeLineCap="round" android:strokeWidth="3"/>
+    <path android:fillColor="#F5C2B2" android:pathData="M33,70 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0"/>
+    <path android:fillColor="#F5C2B2" android:pathData="M87,70 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0"/>
+</vector>

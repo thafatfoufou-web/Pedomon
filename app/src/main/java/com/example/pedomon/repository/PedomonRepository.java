@@ -10,6 +10,7 @@ import com.example.pedomon.database.PetEntity;
 import com.example.pedomon.database.StepHistoryEntity;
 import com.example.pedomon.database.WalletEntity;
 import com.example.pedomon.models.ShopItem;
+import com.example.pedomon.models.Species;
 import com.example.pedomon.utils.Constants;
 import com.example.pedomon.utils.DateUtils;
 import com.example.pedomon.utils.EconomyRules;
@@ -32,17 +33,31 @@ public class PedomonRepository {
     public static final String ERROR_NO_PET = "no_pet";
     public static final String ERROR_UNKNOWN = "unknown";
 
+    private static final int FLUSH_EVERY_STEPS = 10;
+    private static final long FLUSH_EVERY_MS = 5000;
+
     private static volatile PedomonRepository instance;
 
+    private final Context context;
     private final AppDatabase database;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    // Cache en mémoire : uniquement accédé depuis le thread "executor".
+    private boolean cacheLoaded = false;
+    private String cacheDate;
+    private int cacheSteps;
+    private int cacheCoins;
+    private int cacheBalance;
+    private int pendingSteps = 0;
+    private long lastFlush = 0;
 
     public interface DataCallback<T> {
         void onResult(T result);
     }
 
     private PedomonRepository(Context context) {
+        this.context = context;
         database = AppDatabase.getInstance(context);
     }
 
@@ -81,53 +96,81 @@ public class PedomonRepository {
         return wallet;
     }
 
-    public void getTodaySummary(DataCallback<TodaySummary> callback) {
-        runAsync(() -> database.runInTransaction(() -> {
-            String today = DateUtils.todayKey();
-            StepHistoryEntity history = database.stepHistoryDao().getByDate(today);
-            WalletEntity wallet = loadWallet();
+    /** Charge le cache pour aujourd'hui (et écrit l'ancien jour si on a changé de date). */
+    private void loadCache(String today) {
+        if (cacheLoaded && today.equals(cacheDate)) {
+            return;
+        }
+        flushNow();
+        StepHistoryEntity history = database.stepHistoryDao().getByDate(today);
+        WalletEntity wallet = loadWallet();
+        cacheDate = today;
+        cacheSteps = history == null ? 0 : history.getSteps();
+        cacheCoins = history == null ? 0 : history.getCoinsEarned();
+        cacheBalance = wallet.getBalance();
+        pendingSteps = 0;
+        lastFlush = System.currentTimeMillis();
+        cacheLoaded = true;
+    }
 
-            int steps = history == null ? 0 : history.getSteps();
-            int earned = history == null ? 0 : history.getCoinsEarned();
-
-            if (!today.equals(wallet.getDailyDate())) {
-                wallet.setDailyDate(today);
-                wallet.setDailyEarned(earned);
-                database.walletDao().update(wallet);
+    /** Écrit le cache dans la base. À appeler uniquement depuis le thread "executor". */
+    private void flushNow() {
+        if (!cacheLoaded || pendingSteps == 0) {
+            return;
+        }
+        database.runInTransaction(() -> {
+            StepHistoryEntity history = database.stepHistoryDao().getByDate(cacheDate);
+            if (history == null) {
+                history = new StepHistoryEntity(cacheDate, cacheSteps, cacheCoins);
+                history.setId((int) database.stepHistoryDao().insert(history));
+            } else {
+                history.setSteps(cacheSteps);
+                history.setCoinsEarned(cacheCoins);
+                database.stepHistoryDao().update(history);
             }
+            WalletEntity wallet = loadWallet();
+            wallet.setBalance(cacheBalance);
+            database.walletDao().update(wallet);
+        });
+        pendingSteps = 0;
+        lastFlush = System.currentTimeMillis();
+    }
 
-            return new TodaySummary(steps, wallet.getBalance(), earned);
-        }), callback);
+    /** Appelé par le service quand le suivi s'arrête. */
+    public void flush() {
+        executor.execute(() -> {
+            try {
+                flushNow();
+            } catch (Exception e) {
+                Log.e(TAG, "Erreur lors de la sauvegarde", e);
+            }
+        });
+    }
+
+    public void getTodaySummary(DataCallback<TodaySummary> callback) {
+        runAsync(() -> {
+            loadCache(DateUtils.todayKey());
+            return new TodaySummary(cacheSteps, cacheBalance, cacheCoins);
+        }, callback);
     }
 
     public void addStep(DataCallback<StepUpdate> callback) {
-        runAsync(() -> database.runInTransaction(() -> {
-            String today = DateUtils.todayKey();
+        runAsync(() -> {
+            loadCache(DateUtils.todayKey());
 
-            StepHistoryEntity history = database.stepHistoryDao().getByDate(today);
-            if (history == null) {
-                history = new StepHistoryEntity(today, 0, 0);
-                history.setId((int) database.stepHistoryDao().insert(history));
+            cacheSteps++;
+            int newCoinTotal = EconomyRules.coinsForSteps(cacheSteps);
+            int delta = EconomyRules.coinDelta(cacheCoins, cacheSteps);
+            cacheCoins = newCoinTotal;
+            cacheBalance += delta;
+            pendingSteps++;
+
+            long now = System.currentTimeMillis();
+            if (pendingSteps >= FLUSH_EVERY_STEPS || now - lastFlush >= FLUSH_EVERY_MS) {
+                flushNow();
             }
-
-            history.setSteps(history.getSteps() + 1);
-            int newCoinTotal = EconomyRules.coinsForSteps(history.getSteps());
-            int delta = EconomyRules.coinDelta(history.getCoinsEarned(), history.getSteps());
-            history.setCoinsEarned(newCoinTotal);
-            database.stepHistoryDao().update(history);
-
-            WalletEntity wallet = loadWallet();
-            if (!today.equals(wallet.getDailyDate())) {
-                wallet.setDailyDate(today);
-                wallet.setDailyEarned(0);
-            }
-            wallet.setDailyEarned(history.getCoinsEarned());
-            wallet.setBalance(wallet.getBalance() + delta);
-            database.walletDao().update(wallet);
-
-            return new StepUpdate(history.getSteps(), wallet.getBalance(),
-                    history.getCoinsEarned(), delta);
-        }), callback);
+            return new StepUpdate(cacheSteps, cacheBalance, cacheCoins, delta);
+        }, callback);
     }
 
     public void getPet(DataCallback<PetEntity> callback) {
@@ -140,10 +183,11 @@ public class PedomonRepository {
             long now = System.currentTimeMillis();
             long elapsed = now - pet.getLastUpdate();
             if (elapsed >= 60000) {
+                Species species = Species.current(context);
                 float hunger = PetRules.decay(pet.getHunger(),
-                        Constants.HUNGER_DECAY_PER_HOUR, elapsed);
+                        Constants.HUNGER_DECAY_PER_HOUR * species.hungerMult, elapsed);
                 float happiness = PetRules.decay(pet.getHappiness(),
-                        Constants.HAPPINESS_DECAY_PER_HOUR, elapsed);
+                        Constants.HAPPINESS_DECAY_PER_HOUR * species.happinessMult, elapsed);
                 pet.setHunger(hunger);
                 pet.setHappiness(happiness);
                 pet.setLastUpdate(now);
@@ -176,39 +220,68 @@ public class PedomonRepository {
         }, callback);
     }
 
-    public void purchase(ShopItem item, DataCallback<PurchaseResult> callback) {
+    public void petPet(float happinessGain, DataCallback<PetEntity> callback) {
         runAsync(() -> database.runInTransaction(() -> {
-            WalletEntity wallet = loadWallet();
             PetEntity pet = database.petDao().getPet();
-
             if (pet == null) {
-                return new PurchaseResult(false, ERROR_NO_PET, wallet.getBalance(), null);
+                return null;
             }
-            if (wallet.getBalance() < item.getPrice()) {
-                return new PurchaseResult(false, ERROR_INSUFFICIENT_COINS,
-                        wallet.getBalance(), pet);
-            }
-
-            wallet.setBalance(wallet.getBalance() - item.getPrice());
-            database.walletDao().update(wallet);
-
             long now = System.currentTimeMillis();
             long elapsed = now - pet.getLastUpdate();
+            Species species = Species.current(context);
             pet.setHunger(PetRules.decay(pet.getHunger(),
-                    Constants.HUNGER_DECAY_PER_HOUR, elapsed));
-            pet.setHappiness(PetRules.decay(pet.getHappiness(),
-                    Constants.HAPPINESS_DECAY_PER_HOUR, elapsed));
-            pet.setHunger(PetRules.addAndClamp(pet.getHunger(), item.getHungerGain()));
-            pet.setHappiness(PetRules.addAndClamp(pet.getHappiness(), item.getHappinessGain()));
+                    Constants.HUNGER_DECAY_PER_HOUR * species.hungerMult, elapsed));
+            float happiness = PetRules.decay(pet.getHappiness(),
+                    Constants.HAPPINESS_DECAY_PER_HOUR * species.happinessMult, elapsed);
+            pet.setHappiness(Math.min(100f, happiness + happinessGain));
             pet.setLastUpdate(now);
             database.petDao().update(pet);
-
-            return new PurchaseResult(true, null, wallet.getBalance(), pet);
+            return pet;
         }), callback);
     }
 
+    public void purchase(ShopItem item, DataCallback<PurchaseResult> callback) {
+        runAsync(() -> {
+            flushNow();
+            cacheLoaded = false; // le solde va changer : on relira la base ensuite
+
+            return database.runInTransaction(() -> {
+                WalletEntity wallet = loadWallet();
+                PetEntity pet = database.petDao().getPet();
+
+                if (pet == null) {
+                    return new PurchaseResult(false, ERROR_NO_PET, wallet.getBalance(), null);
+                }
+                if (wallet.getBalance() < item.getPrice()) {
+                    return new PurchaseResult(false, ERROR_INSUFFICIENT_COINS,
+                            wallet.getBalance(), pet);
+                }
+
+                wallet.setBalance(wallet.getBalance() - item.getPrice());
+                database.walletDao().update(wallet);
+
+                long now = System.currentTimeMillis();
+                long elapsed = now - pet.getLastUpdate();
+                Species species = Species.current(context);
+                pet.setHunger(PetRules.decay(pet.getHunger(),
+                        Constants.HUNGER_DECAY_PER_HOUR * species.hungerMult, elapsed));
+                pet.setHappiness(PetRules.decay(pet.getHappiness(),
+                        Constants.HAPPINESS_DECAY_PER_HOUR * species.happinessMult, elapsed));
+                pet.setHunger(PetRules.addAndClamp(pet.getHunger(), item.getHungerGain()));
+                pet.setHappiness(PetRules.addAndClamp(pet.getHappiness(), item.getHappinessGain()));
+                pet.setLastUpdate(now);
+                database.petDao().update(pet);
+
+                return new PurchaseResult(true, null, wallet.getBalance(), pet);
+            });
+        }, callback);
+    }
+
     public void getHistory(DataCallback<List<StepHistoryEntity>> callback) {
-        runAsync(() -> database.stepHistoryDao().getAll(), callback);
+        runAsync(() -> {
+            flushNow();
+            return database.stepHistoryDao().getAll();
+        }, callback);
     }
 
     public static class TodaySummary {
