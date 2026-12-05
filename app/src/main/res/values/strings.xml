@@ -144,4 +144,9 @@
     <string name="notif_hungry_text">Un petit en-cas dans l\'inventaire ferait du bien.</string>
     <string name="notif_sad_title">%1$s est triste</string>
     <string name="notif_sad_text">Un câlin ou un jouet lui remonterait le moral.</string>
+
+    <string name="eco_mode_label">Mode économie</string>
+    <string name="tracking_active_eco">Suivi actif (mode économie)</string>
+    <string name="battery_paused_title">Suivi mis en pause</string>
+    <string name="battery_paused_text">Batterie presque vide. Relancez le suivi après la recharge.</string>
 </resources>

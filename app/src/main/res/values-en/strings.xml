@@ -144,4 +144,9 @@
     <string name="notif_hungry_text">A snack from your inventory would help.</string>
     <string name="notif_sad_title">%1$s is sad</string>
     <string name="notif_sad_text">A cuddle or a toy would cheer it up.</string>
+
+    <string name="eco_mode_label">Eco mode</string>
+    <string name="tracking_active_eco">Tracking active (eco mode)</string>
+    <string name="battery_paused_title">Tracking paused</string>
+    <string name="battery_paused_text">Battery almost empty. Restart tracking after charging.</string>
 </resources>

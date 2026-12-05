@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
+import androidx.work.Constraints;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
@@ -30,9 +31,14 @@ public class PedomonApplication extends Application {
         super.onCreate();
         applyLanguage(this);
 
+        Constraints constraints = new Constraints.Builder()
+                .setRequiresBatteryNotLow(true)
+                .build();
         PeriodicWorkRequest alerts = new PeriodicWorkRequest.Builder(
-                PetAlertWorker.class, 15, TimeUnit.MINUTES).build();
+                PetAlertWorker.class, 15, TimeUnit.MINUTES)
+                .setConstraints(constraints)
+                .build();
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-                "pet_alerts", ExistingPeriodicWorkPolicy.KEEP, alerts);
+                "pet_alerts", ExistingPeriodicWorkPolicy.UPDATE, alerts);
     }
 }

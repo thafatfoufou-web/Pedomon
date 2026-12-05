@@ -46,6 +46,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.example.pedomon.utils.BatteryHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -331,7 +332,8 @@ public class MainActivity extends AppCompatActivity {
     private void updateTrackingUi(boolean enabled) {
         if (enabled) {
             trackingButton.setText(R.string.stop_tracking);
-            trackingStatus.setText(R.string.tracking_active);
+            boolean eco = BatteryHelper.mode(this) != BatteryHelper.NORMAL;
+            trackingStatus.setText(eco ? R.string.tracking_active_eco : R.string.tracking_active);
             trackingStatus.setTextColor(getColor(R.color.success));
         } else {
             trackingButton.setText(R.string.start_tracking);
