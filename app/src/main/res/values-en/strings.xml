@@ -53,7 +53,7 @@
     <string name="settings_threshold_value">%1$.1f m/s²</string>
     <string name="settings_interval_value">%1$d ms</string>
     <string name="insufficient_coins">Not enough PawCoins.</string>
-    <string name="purchase_success">Purchase completed: %1$s</string>
+    <string name="purchase_success">%1$s added to inventory</string>
     <string name="purchase_failed">The purchase could not be completed.</string>
     <string name="steps_format">%1$d steps</string>
     <string name="history_empty">No history yet.</string>
@@ -111,19 +111,17 @@
     <string name="trait_fox">Free spirit: eats 30% less, but gets bored 30% faster.</string>
 
     <string name="pet_tired">Your companion needs a little break.</string>
+
     <string name="item_honey_name">Honey pot</string>
-    <string name="item_yarn_name">Yarn ball</string>
-    <string name="item_carrot_name">Carrot</string>
-    <string name="item_bone_name">Chewy bone</string>
-    <string name="item_berries_name">Wild berries</string>
-
     <string name="item_honey_desc">Sweet, sticky and gone in seconds.</string>
+    <string name="item_yarn_name">Yarn ball</string>
     <string name="item_yarn_desc">Hours of mischief in one ball.</string>
+    <string name="item_carrot_name">Carrot</string>
     <string name="item_carrot_desc">Crunchy, straight from the garden.</string>
+    <string name="item_bone_name">Chewy bone</string>
     <string name="item_bone_desc">Chew it, bury it, find it again.</string>
+    <string name="item_berries_name">Wild berries</string>
     <string name="item_berries_desc">Picked at dawn, still dewy.</string>
-    <string name="item_favorite">Favorite: %1$s (x2 effect)</string>
-
     <string name="item_biscuit_name">Biscuit</string>
     <string name="item_biscuit_desc">A little snack for tea time.</string>
     <string name="item_kibble_name">Kibble</string>
@@ -134,4 +132,16 @@
     <string name="item_ball_desc">For playing and having fun.</string>
     <string name="item_plush_name">Teddy bear</string>
     <string name="item_plush_desc">A super soft friend.</string>
+    <string name="item_favorite">Favorite: %1$s (x2 effect)</string>
+
+    <string name="inventory">Inventory</string>
+    <string name="inventory_empty">Your inventory is empty. Buy items in the shop.</string>
+    <string name="give">Give</string>
+    <string name="item_used">%1$s given to %2$s.</string>
+    <string name="notif_channel_name">Companion alerts</string>
+    <string name="notif_channel_desc">Lets you know when your companion is hungry or sad.</string>
+    <string name="notif_hungry_title">%1$s is hungry</string>
+    <string name="notif_hungry_text">A snack from your inventory would help.</string>
+    <string name="notif_sad_title">%1$s is sad</string>
+    <string name="notif_sad_text">A cuddle or a toy would cheer it up.</string>
 </resources>

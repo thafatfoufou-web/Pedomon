@@ -3,10 +3,8 @@ Each morning your pet picks a destination based on its animal: forest for the fo
 A small drawn path sits on the main screen, and your pet's face moves along it as you walk.
 When you arrive, you get a souvenir and a PawCoin bonus. Souvenirs go into a collection screen.
 Finishing trips on consecutive days builds a streak, and longer streaks unlock rarer destinations.
-Everything is saved in SharedPreferences, except the coin bonus, which goes through the repository. Nothing touches step detection or the database schema.
 
 Other options
-
-Hungry notifications, like "Your fox is hungry". They bring people back to the app.
+more attachement to the pet?
 Idle animation and moods, like the pet gently bobbing and falling asleep at night.
 A weekly chart in History, plus dark theme.

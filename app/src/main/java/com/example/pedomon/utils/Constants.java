@@ -53,19 +53,19 @@ public final class Constants {
         return Arrays.asList(
                 new ShopItem(c.getString(R.string.item_biscuit_name),
                         c.getString(R.string.item_biscuit_desc),
-                        R.drawable.ic_item_biscuit, 10, 8, 0),
+                        R.drawable.ic_item_biscuit, 10, 8, 0).withId("biscuit"),
                 new ShopItem(c.getString(R.string.item_kibble_name),
                         c.getString(R.string.item_kibble_desc),
-                        R.drawable.ic_item_kibble, 25, 20, 0),
+                        R.drawable.ic_item_kibble, 25, 20, 0).withId("kibble"),
                 new ShopItem(c.getString(R.string.item_steak_name),
                         c.getString(R.string.item_steak_desc),
-                        R.drawable.ic_item_steak, 60, 50, 0),
+                        R.drawable.ic_item_steak, 60, 50, 0).withId("steak"),
                 new ShopItem(c.getString(R.string.item_ball_name),
                         c.getString(R.string.item_ball_desc),
-                        R.drawable.ic_item_ball, 30, 0, 20),
+                        R.drawable.ic_item_ball, 30, 0, 20).withId("ball"),
                 new ShopItem(c.getString(R.string.item_plush_name),
                         c.getString(R.string.item_plush_desc),
-                        R.drawable.ic_item_plush, 50, 0, 35)
+                        R.drawable.ic_item_plush, 50, 0, 35).withId("plush")
         );
     }
 }

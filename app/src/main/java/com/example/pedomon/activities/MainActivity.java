@@ -12,34 +12,36 @@ import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import android.view.Gravity;
-import android.widget.FrameLayout;
-import com.example.pedomon.utils.Petting;
-import java.util.Random;
-
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 
 import com.example.pedomon.R;
 import com.example.pedomon.database.PetEntity;
+import com.example.pedomon.models.ShopItem;
 import com.example.pedomon.models.Species;
 import com.example.pedomon.repository.PedomonRepository;
+import com.example.pedomon.services.PetAlertWorker;
 import com.example.pedomon.services.StepTrackingService;
 import com.example.pedomon.utils.Constants;
+import com.example.pedomon.utils.Inventory;
 import com.example.pedomon.utils.PetRules;
+import com.example.pedomon.utils.Petting;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
@@ -47,6 +49,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -95,6 +98,10 @@ public class MainActivity extends AppCompatActivity {
                             setTrackingEnabled(false);
                         }
                     });
+
+    private final ActivityResultLauncher<String> notificationLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(),
+                    granted -> { });
 
     private final BroadcastReceiver stepReceiver = new BroadcastReceiver() {
         @Override
@@ -173,6 +180,7 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, HistoryActivity.class)));
         findViewById(R.id.settingsButton).setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
+        findViewById(R.id.inventoryButton).setOnClickListener(v -> showInventoryDialog());
         removePetButton.setOnClickListener(v -> confirmRemovePet());
         findViewById(R.id.howItWorksButton).setOnClickListener(v ->
                 startActivity(new Intent(this, HowItWorksActivity.class)));
@@ -196,6 +204,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        NotificationManagerCompat.from(this).cancel(PetAlertWorker.NOTIFICATION_ID);
         updateLocalizedTexts();
         refreshAll();
         boolean running = StepTrackingService.isRunning;
@@ -218,6 +227,7 @@ public class MainActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.hungerLabel)).setText(R.string.pet_hunger);
         ((TextView) findViewById(R.id.happinessLabel)).setText(R.string.pet_happiness);
         removePetButton.setText(R.string.remove_pet);
+        ((MaterialButton) findViewById(R.id.inventoryButton)).setText(R.string.inventory);
         ((MaterialButton) findViewById(R.id.shopButton)).setText(R.string.open_shop);
         ((MaterialButton) findViewById(R.id.historyButton)).setText(R.string.history);
         ((MaterialButton) findViewById(R.id.settingsButton)).setText(R.string.settings);
@@ -349,8 +359,24 @@ public class MainActivity extends AppCompatActivity {
                 showPickSpeciesDialog();
             } else {
                 displayPet(pet);
+                askNotificationPermissionOnce();
             }
         });
+    }
+
+    private void askNotificationPermissionOnce() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return;
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        if (preferences.getBoolean("notif_asked", false)) {
+            return;
+        }
+        preferences.edit().putBoolean("notif_asked", true).apply();
+        notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
     }
 
     private void updateDailyProgress(int earned) {
@@ -440,6 +466,78 @@ public class MainActivity extends AppCompatActivity {
         heart.animate().translationY(-45 * density).alpha(0f).setDuration(700)
                 .withEndAction(() -> petContainer.removeView(heart))
                 .start();
+    }
+
+    private String effectText(ShopItem item, Species species) {
+        float mult = item.multiplierFor(species.id);
+        int hunger = Math.round(item.getHungerGain() * mult);
+        int happiness = Math.round(item.getHappinessGain() * mult);
+        StringBuilder text = new StringBuilder();
+        if (hunger > 0) {
+            text.append(getString(R.string.effect_hunger, hunger));
+        }
+        if (happiness > 0) {
+            if (text.length() > 0) {
+                text.append("  ");
+            }
+            text.append(getString(R.string.effect_happiness, happiness));
+        }
+        return text.toString();
+    }
+
+    private void showInventoryDialog() {
+        View view = LayoutInflater.from(this).inflate(R.layout.dialog_inventory, null);
+        LinearLayout list = view.findViewById(R.id.inventoryList);
+        TextView empty = view.findViewById(R.id.inventoryEmpty);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.inventory)
+                .setView(view)
+                .setNegativeButton(R.string.close, null)
+                .create();
+
+        Species species = Species.current(this);
+        List<ShopItem> owned = Inventory.owned(this);
+        empty.setVisibility(owned.isEmpty() ? View.VISIBLE : View.GONE);
+
+        for (ShopItem item : owned) {
+            View row = LayoutInflater.from(this).inflate(R.layout.item_inventory, list, false);
+            ((ImageView) row.findViewById(R.id.invIcon)).setImageResource(item.getIconRes());
+            ((TextView) row.findViewById(R.id.invName)).setText(item.getName());
+            ((TextView) row.findViewById(R.id.invEffect)).setText(effectText(item, species));
+            ((TextView) row.findViewById(R.id.invCount))
+                    .setText("x" + Inventory.count(this, item.getId()));
+            row.findViewById(R.id.giveButton).setOnClickListener(v -> {
+                dialog.dismiss();
+                giveItem(item);
+            });
+            list.addView(row);
+        }
+        dialog.show();
+    }
+
+    private void giveItem(ShopItem item) {
+        if (currentPet == null) {
+            Toast.makeText(this, R.string.need_pet, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!Inventory.remove(this, item.getId())) {
+            return;
+        }
+        repository.useItem(item, pet -> {
+            if (pet == null) {
+                Inventory.add(this, item.getId()); // rien n'a été donné : on rend l'article
+                return;
+            }
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            displayPet(pet);
+            bouncePet();
+            spawnHeart();
+            Toast.makeText(this, getString(R.string.item_used,
+                    item.getName(), pet.getName()), Toast.LENGTH_SHORT).show();
+        });
     }
 
     private void confirmRemovePet() {

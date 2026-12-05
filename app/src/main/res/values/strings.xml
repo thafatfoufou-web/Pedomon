@@ -17,9 +17,6 @@
     <string name="how_step_care_body">La faim et le bonheur évoluent avec le temps. Choisissez de la nourriture ou un jouet dans la boutique pour l’aider à retrouver la forme.</string>
     <string name="how_tip">Astuce</string>
     <string name="how_tip_body">Laissez le suivi activé pendant vos promenades pour continuer à compter vos pas, même lorsque Pedomon n’est pas à l’écran.</string>
-    <string name="how_icon_walk" translatable="false">👟</string>
-    <string name="how_icon_coin" translatable="false">🪙</string>
-    <string name="how_icon_pet" translatable="false">🐾</string>
 
     <string name="steps_today">pas aujourd\'hui</string>
     <string name="daily_earned_format">%1$d / %2$d PawCoins aujourd\'hui</string>
@@ -56,7 +53,7 @@
     <string name="settings_threshold_value">%1$.1f m/s²</string>
     <string name="settings_interval_value">%1$d ms</string>
     <string name="insufficient_coins">Pas assez de PawCoins.</string>
-    <string name="purchase_success">Achat effectué : %1$s</string>
+    <string name="purchase_success">%1$s ajouté à l\'inventaire</string>
     <string name="purchase_failed">L\'achat n\'a pas pu être effectué.</string>
     <string name="steps_format" tools:ignore="PluralsCandidate">%1$d pas</string>
     <string name="history_empty">Aucun historique pour le moment.</string>
@@ -116,24 +113,15 @@
     <string name="pet_tired">Votre compagnon a besoin de souffler un peu.</string>
 
     <string name="item_honey_name">Pot de miel</string>
-    <string name="item_yarn_name">Pelote de laine</string>
-    <string name="item_carrot_name">Carotte</string>
-    <string name="item_bone_name">Os à ronger</string>
-    <string name="item_berries_name">Baies sauvages</string>
-
     <string name="item_honey_desc">Sucré, collant, avalé en un clin d\'œil.</string>
+    <string name="item_yarn_name">Pelote de laine</string>
     <string name="item_yarn_desc">Des heures de bêtises en perspective.</string>
+    <string name="item_carrot_name">Carotte</string>
     <string name="item_carrot_desc">Croquante, tout droit sortie du potager.</string>
+    <string name="item_bone_name">Os à ronger</string>
     <string name="item_bone_desc">À ronger, à enterrer, à retrouver.</string>
+    <string name="item_berries_name">Baies sauvages</string>
     <string name="item_berries_desc">Cueillies à l\'aube, encore humides de rosée.</string>
-    <string name="item_favorite">Favori : %1$s (effet x2)</string>
-
-    <string name="item_honey_icon" translatable="false">🍯</string>
-    <string name="item_yarn_icon" translatable="false">🧶</string>
-    <string name="item_carrot_icon" translatable="false">🥕</string>
-    <string name="item_bone_icon" translatable="false">🦴</string>
-    <string name="item_berries_icon" translatable="false">🍒</string>
-
     <string name="item_biscuit_name">Biscuit</string>
     <string name="item_biscuit_desc">Une petite friandise pour le goûter.</string>
     <string name="item_kibble_name">Croquettes</string>
@@ -144,4 +132,16 @@
     <string name="item_ball_desc">Pour jouer et faire plaisir.</string>
     <string name="item_plush_name">Peluche</string>
     <string name="item_plush_desc">Un compagnon tout doux.</string>
+    <string name="item_favorite">Favori : %1$s (effet x2)</string>
+
+    <string name="inventory">Inventaire</string>
+    <string name="inventory_empty">Votre inventaire est vide. Achetez des articles à la boutique.</string>
+    <string name="give">Donner</string>
+    <string name="item_used">%1$s donné à %2$s.</string>
+    <string name="notif_channel_name">Alertes du compagnon</string>
+    <string name="notif_channel_desc">Prévient quand votre compagnon a faim ou est triste.</string>
+    <string name="notif_hungry_title">%1$s a faim</string>
+    <string name="notif_hungry_text">Un petit en-cas dans l\'inventaire ferait du bien.</string>
+    <string name="notif_sad_title">%1$s est triste</string>
+    <string name="notif_sad_text">Un câlin ou un jouet lui remonterait le moral.</string>
 </resources>

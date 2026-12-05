@@ -2,7 +2,7 @@ package com.example.pedomon.models;
 
 /**
  * Article disponible dans la boutique.
- * L'effet est appliqué immédiatement au compagnon après l'achat.
+ * L'effet est appliqué quand l'article est donné au compagnon depuis l'inventaire.
  */
 public class ShopItem {
 
@@ -13,6 +13,7 @@ public class ShopItem {
     private final int price;
     private final int hungerGain;
     private final int happinessGain;
+    private String id = null;
     private String favoriteOf = null;
 
     public ShopItem(String name, String description, String emoji, int price,
@@ -35,6 +36,15 @@ public class ShopItem {
         this.price = price;
         this.hungerGain = hungerGain;
         this.happinessGain = happinessGain;
+    }
+
+    public ShopItem withId(String id) {
+        this.id = id;
+        return this;
+    }
+
+    public String getId() {
+        return id;
     }
 
     /** Indique l'animal pour qui cet article a un effet doublé. */

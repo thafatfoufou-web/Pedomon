@@ -1,4 +1,5 @@
 package com.example.pedomon.activities;
+import com.example.pedomon.utils.Inventory;
 
 import android.os.Bundle;
 import android.content.res.Configuration;
@@ -21,6 +22,8 @@ import com.google.android.material.appbar.MaterialToolbar;
 
 import java.util.ArrayList;
 import java.util.List;
+
+
 
 public class ShopActivity extends AppCompatActivity {
 
@@ -107,6 +110,8 @@ public class ShopActivity extends AppCompatActivity {
             }
 
             if (result.success) {
+                Inventory.add(this, item.getId());
+                shopBalance.setText(getString(R.string.balance_format, result.newBalance));
                 shopBalance.setText(getString(R.string.balance_format, result.newBalance));
                 Toast.makeText(this,
                         getString(R.string.purchase_success, item.getName()),

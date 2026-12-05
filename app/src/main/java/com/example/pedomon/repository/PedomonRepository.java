@@ -247,38 +247,40 @@ public class PedomonRepository {
 
             return database.runInTransaction(() -> {
                 WalletEntity wallet = loadWallet();
-                PetEntity pet = database.petDao().getPet();
-
-                if (pet == null) {
-                    return new PurchaseResult(false, ERROR_NO_PET, wallet.getBalance(), null);
-                }
                 if (wallet.getBalance() < item.getPrice()) {
                     return new PurchaseResult(false, ERROR_INSUFFICIENT_COINS,
-                            wallet.getBalance(), pet);
+                            wallet.getBalance(), null);
                 }
-
                 wallet.setBalance(wallet.getBalance() - item.getPrice());
                 database.walletDao().update(wallet);
-
-                long now = System.currentTimeMillis();
-                long elapsed = now - pet.getLastUpdate();
-                Species species = Species.current(context);
-                float mult = item.multiplierFor(species.id);
-                int hungerGain = Math.round(item.getHungerGain() * mult);
-                int happinessGain = Math.round(item.getHappinessGain() * mult);
-
-                pet.setHunger(PetRules.decay(pet.getHunger(),
-                        Constants.HUNGER_DECAY_PER_HOUR * species.hungerMult, elapsed));
-                pet.setHappiness(PetRules.decay(pet.getHappiness(),
-                        Constants.HAPPINESS_DECAY_PER_HOUR * species.happinessMult, elapsed));
-                pet.setHunger(PetRules.addAndClamp(pet.getHunger(), hungerGain));
-                pet.setHappiness(PetRules.addAndClamp(pet.getHappiness(), happinessGain));
-                pet.setLastUpdate(now);
-                database.petDao().update(pet);
-
-                return new PurchaseResult(true, null, wallet.getBalance(), pet);
+                return new PurchaseResult(true, null, wallet.getBalance(), null);
             });
         }, callback);
+    }
+
+    public void useItem(ShopItem item, DataCallback<PetEntity> callback) {
+        runAsync(() -> database.runInTransaction(() -> {
+            PetEntity pet = database.petDao().getPet();
+            if (pet == null) {
+                return null;
+            }
+            long now = System.currentTimeMillis();
+            long elapsed = now - pet.getLastUpdate();
+            Species species = Species.current(context);
+            float mult = item.multiplierFor(species.id);
+            int hungerGain = Math.round(item.getHungerGain() * mult);
+            int happinessGain = Math.round(item.getHappinessGain() * mult);
+
+            pet.setHunger(PetRules.decay(pet.getHunger(),
+                    Constants.HUNGER_DECAY_PER_HOUR * species.hungerMult, elapsed));
+            pet.setHappiness(PetRules.decay(pet.getHappiness(),
+                    Constants.HAPPINESS_DECAY_PER_HOUR * species.happinessMult, elapsed));
+            pet.setHunger(PetRules.addAndClamp(pet.getHunger(), hungerGain));
+            pet.setHappiness(PetRules.addAndClamp(pet.getHappiness(), happinessGain));
+            pet.setLastUpdate(now);
+            database.petDao().update(pet);
+            return pet;
+        }), callback);
     }
     public void getHistory(DataCallback<List<StepHistoryEntity>> callback) {
         runAsync(() -> {

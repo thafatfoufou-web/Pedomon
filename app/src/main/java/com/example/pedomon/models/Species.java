@@ -52,34 +52,33 @@ public class Species {
                     R.drawable.pet_fox_sad, 0.7f, 1.3f)
     };
 
-    /** L'article favori de cet animal (effet doublé pour lui). */
     public List<ShopItem> specialItems(Context context) {
         List<ShopItem> list = new ArrayList<>();
         switch (id) {
             case "bear":
                 list.add(new ShopItem(context.getString(R.string.item_honey_name),
                         context.getString(R.string.item_honey_desc),
-                        R.drawable.ic_item_honey, 30, 25, 5));
+                        R.drawable.ic_item_honey, 30, 25, 5).withId("honey"));
                 break;
             case "cat":
                 list.add(new ShopItem(context.getString(R.string.item_yarn_name),
                         context.getString(R.string.item_yarn_desc),
-                        R.drawable.ic_item_yarn, 25, 0, 20));
+                        R.drawable.ic_item_yarn, 25, 0, 20).withId("yarn"));
                 break;
             case "rabbit":
                 list.add(new ShopItem(context.getString(R.string.item_carrot_name),
                         context.getString(R.string.item_carrot_desc),
-                        R.drawable.ic_item_carrot, 25, 15, 12));
+                        R.drawable.ic_item_carrot, 25, 15, 12).withId("carrot"));
                 break;
             case "dog":
                 list.add(new ShopItem(context.getString(R.string.item_bone_name),
                         context.getString(R.string.item_bone_desc),
-                        R.drawable.ic_item_bone, 30, 13, 18));
+                        R.drawable.ic_item_bone, 30, 13, 18).withId("bone"));
                 break;
             case "fox":
                 list.add(new ShopItem(context.getString(R.string.item_berries_name),
                         context.getString(R.string.item_berries_desc),
-                        R.drawable.ic_item_berries, 30, 13, 15));
+                        R.drawable.ic_item_berries, 30, 13, 15).withId("berries"));
                 break;
         }
         for (ShopItem item : list) {
@@ -87,7 +86,6 @@ public class Species {
         }
         return list;
     }
-
     public static Species byId(String id) {
         for (Species s : ALL) {
             if (s.id.equals(id)) {
