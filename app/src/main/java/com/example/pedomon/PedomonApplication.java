@@ -1,4 +1,4 @@
-package com.example.pedomon.utils;
+package com.example.pedomon;
 
 import android.app.Application;
 import android.content.Context;
@@ -12,6 +12,7 @@ import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
 import com.example.pedomon.services.PetAlertWorker;
+import com.example.pedomon.utils.Constants;
 
 import java.util.concurrent.TimeUnit;
 
