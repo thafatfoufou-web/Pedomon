@@ -11,7 +11,7 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.pedomon.PedomonApplication;
+import com.example.pedomon.utils.PedomonApplication;
 import com.example.pedomon.R;
 import com.example.pedomon.utils.Constants;
 import com.google.android.material.appbar.MaterialToolbar;
