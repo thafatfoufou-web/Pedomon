@@ -13,6 +13,7 @@ public class ShopItem {
     private final int price;
     private final int hungerGain;
     private final int happinessGain;
+    private String favoriteOf = null;
 
     public ShopItem(String name, String description, String emoji, int price,
                     int hungerGain, int happinessGain) {
@@ -34,6 +35,21 @@ public class ShopItem {
         this.price = price;
         this.hungerGain = hungerGain;
         this.happinessGain = happinessGain;
+    }
+
+    /** Indique l'animal pour qui cet article a un effet doublé. */
+    public ShopItem withFavorite(String speciesId) {
+        this.favoriteOf = speciesId;
+        return this;
+    }
+
+    public String getFavoriteOf() {
+        return favoriteOf;
+    }
+
+    /** 2 pour l'animal favori, 1 pour les autres. */
+    public float multiplierFor(String speciesId) {
+        return favoriteOf != null && favoriteOf.equals(speciesId) ? 2f : 1f;
     }
 
     public String getName() {

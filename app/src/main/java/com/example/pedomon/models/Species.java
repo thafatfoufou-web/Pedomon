@@ -5,8 +5,10 @@ import android.content.SharedPreferences;
 
 import com.example.pedomon.R;
 import com.example.pedomon.utils.Constants;
+
 import java.util.ArrayList;
 import java.util.List;
+
 public class Species {
 
     private static final String KEY_SPECIES = "pet_species_id";
@@ -50,48 +52,57 @@ public class Species {
                     R.drawable.pet_fox_sad, 0.7f, 1.3f)
     };
 
+    /** L'article favori de cet animal (effet doublé pour lui). */
     public List<ShopItem> specialItems(Context context) {
         List<ShopItem> list = new ArrayList<>();
         switch (id) {
             case "bear":
                 list.add(new ShopItem(context.getString(R.string.item_honey_name),
                         context.getString(R.string.item_honey_desc),
-                        R.drawable.ic_item_honey, 30, 45, 10));
+                        R.drawable.ic_item_honey, 30, 25, 5));
                 break;
             case "cat":
                 list.add(new ShopItem(context.getString(R.string.item_yarn_name),
                         context.getString(R.string.item_yarn_desc),
-                        R.drawable.ic_item_yarn, 25, 0, 40));
+                        R.drawable.ic_item_yarn, 25, 0, 20));
                 break;
             case "rabbit":
                 list.add(new ShopItem(context.getString(R.string.item_carrot_name),
                         context.getString(R.string.item_carrot_desc),
-                        R.drawable.ic_item_carrot, 25, 30, 25));
+                        R.drawable.ic_item_carrot, 25, 15, 12));
                 break;
             case "dog":
                 list.add(new ShopItem(context.getString(R.string.item_bone_name),
                         context.getString(R.string.item_bone_desc),
-                        R.drawable.ic_item_bone, 30, 25, 35));
+                        R.drawable.ic_item_bone, 30, 13, 18));
                 break;
             case "fox":
                 list.add(new ShopItem(context.getString(R.string.item_berries_name),
                         context.getString(R.string.item_berries_desc),
-                        R.drawable.ic_item_berries, 30, 25, 30));
+                        R.drawable.ic_item_berries, 30, 13, 15));
                 break;
         }
+        for (ShopItem item : list) {
+            item.withFavorite(id);
+        }
         return list;
+    }
+
+    public static Species byId(String id) {
+        for (Species s : ALL) {
+            if (s.id.equals(id)) {
+                return s;
+            }
+        }
+        return null;
     }
 
     public static Species current(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(
                 Constants.PREFS_NAME, Context.MODE_PRIVATE);
         String id = prefs.getString(KEY_SPECIES, "bear");
-        for (Species s : ALL) {
-            if (s.id.equals(id)) {
-                return s;
-            }
-        }
-        return ALL[0];
+        Species found = byId(id);
+        return found != null ? found : ALL[0];
     }
 
     public static void save(Context context, Species species) {

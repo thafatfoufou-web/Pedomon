@@ -42,8 +42,14 @@ public class ShopActivity extends AppCompatActivity {
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
-        List<ShopItem> items = new ArrayList<>(Species.current(this).specialItems(this));
-        items.addAll(Constants.SHOP_ITEMS);
+        Species current = Species.current(this);
+        List<ShopItem> items = new ArrayList<>(current.specialItems(this));
+        for (Species s : Species.ALL) {
+            if (!s.id.equals(current.id)) {
+                items.addAll(s.specialItems(this));
+            }
+        }
+        items.addAll(Constants.shopItems(this));
 
         RecyclerView shopList = findViewById(R.id.shopList);
         shopList.setLayoutManager(new LinearLayoutManager(this));

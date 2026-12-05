@@ -263,12 +263,16 @@ public class PedomonRepository {
                 long now = System.currentTimeMillis();
                 long elapsed = now - pet.getLastUpdate();
                 Species species = Species.current(context);
+                float mult = item.multiplierFor(species.id);
+                int hungerGain = Math.round(item.getHungerGain() * mult);
+                int happinessGain = Math.round(item.getHappinessGain() * mult);
+
                 pet.setHunger(PetRules.decay(pet.getHunger(),
                         Constants.HUNGER_DECAY_PER_HOUR * species.hungerMult, elapsed));
                 pet.setHappiness(PetRules.decay(pet.getHappiness(),
                         Constants.HAPPINESS_DECAY_PER_HOUR * species.happinessMult, elapsed));
-                pet.setHunger(PetRules.addAndClamp(pet.getHunger(), item.getHungerGain()));
-                pet.setHappiness(PetRules.addAndClamp(pet.getHappiness(), item.getHappinessGain()));
+                pet.setHunger(PetRules.addAndClamp(pet.getHunger(), hungerGain));
+                pet.setHappiness(PetRules.addAndClamp(pet.getHappiness(), happinessGain));
                 pet.setLastUpdate(now);
                 database.petDao().update(pet);
 
@@ -276,7 +280,6 @@ public class PedomonRepository {
             });
         }, callback);
     }
-
     public void getHistory(DataCallback<List<StepHistoryEntity>> callback) {
         runAsync(() -> {
             flushNow();

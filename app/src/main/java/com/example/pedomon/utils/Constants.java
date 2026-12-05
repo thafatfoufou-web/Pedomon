@@ -1,5 +1,8 @@
 package com.example.pedomon.utils;
 
+import android.content.Context;
+
+import com.example.pedomon.R;
 import com.example.pedomon.models.ShopItem;
 
 import java.util.Arrays;
@@ -46,11 +49,23 @@ public final class Constants {
     public static final String EXTRA_DAILY_EARNED = "daily_earned";
     public static final String EXTRA_ERROR = "error";
 
-    public static final List<ShopItem> SHOP_ITEMS = Arrays.asList(
-            new ShopItem("Biscuit", "Une petite friandise pour le goûter.", "\uD83C\uDF6A", 10, 8, 0),
-            new ShopItem("Croquettes", "Un bon repas complet.", "\uD83E\uDD63", 25, 20, 0),
-            new ShopItem("Steak", "Un festin pour les grands jours.", "\uD83C\uDF56", 60, 50, 0),
-            new ShopItem("Ballon", "Pour jouer et faire plaisir.", "\u26BD", 30, 0, 20),
-            new ShopItem("Peluche", "Un compagnon tout doux.", "\uD83E\uDDF8", 50, 0, 35)
-    );
+    public static List<ShopItem> shopItems(Context c) {
+        return Arrays.asList(
+                new ShopItem(c.getString(R.string.item_biscuit_name),
+                        c.getString(R.string.item_biscuit_desc),
+                        R.drawable.ic_item_biscuit, 10, 8, 0),
+                new ShopItem(c.getString(R.string.item_kibble_name),
+                        c.getString(R.string.item_kibble_desc),
+                        R.drawable.ic_item_kibble, 25, 20, 0),
+                new ShopItem(c.getString(R.string.item_steak_name),
+                        c.getString(R.string.item_steak_desc),
+                        R.drawable.ic_item_steak, 60, 50, 0),
+                new ShopItem(c.getString(R.string.item_ball_name),
+                        c.getString(R.string.item_ball_desc),
+                        R.drawable.ic_item_ball, 30, 0, 20),
+                new ShopItem(c.getString(R.string.item_plush_name),
+                        c.getString(R.string.item_plush_desc),
+                        R.drawable.ic_item_plush, 50, 0, 35)
+        );
+    }
 }

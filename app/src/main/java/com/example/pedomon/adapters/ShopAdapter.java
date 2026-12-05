@@ -1,5 +1,6 @@
 package com.example.pedomon.adapters;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.pedomon.R;
 import com.example.pedomon.models.ShopItem;
+import com.example.pedomon.models.Species;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
@@ -49,6 +51,8 @@ public class ShopAdapter extends RecyclerView.Adapter<ShopAdapter.ShopViewHolder
     @Override
     public void onBindViewHolder(@NonNull ShopViewHolder holder, int position) {
         ShopItem item = items.get(position);
+        Context context = holder.itemView.getContext();
+        Species current = Species.current(context);
 
         if (item.getIconRes() != 0) {
             holder.icon.setImageResource(item.getIconRes());
@@ -63,22 +67,35 @@ public class ShopAdapter extends RecyclerView.Adapter<ShopAdapter.ShopViewHolder
         holder.name.setText(item.getName());
         holder.description.setText(item.getDescription());
 
+        float mult = item.multiplierFor(current.id);
+        int hunger = Math.round(item.getHungerGain() * mult);
+        int happiness = Math.round(item.getHappinessGain() * mult);
+
         StringBuilder effects = new StringBuilder();
-        if (item.getHungerGain() > 0) {
-            effects.append(holder.itemView.getContext()
-                    .getString(R.string.effect_hunger, item.getHungerGain()));
+        if (hunger > 0) {
+            effects.append(context.getString(R.string.effect_hunger, hunger));
         }
-        if (item.getHappinessGain() > 0) {
+        if (happiness > 0) {
             if (effects.length() > 0) {
                 effects.append("  ");
             }
-            effects.append(holder.itemView.getContext()
-                    .getString(R.string.effect_happiness, item.getHappinessGain()));
+            effects.append(context.getString(R.string.effect_happiness, happiness));
         }
         holder.effect.setText(effects.toString());
 
-        holder.buyButton.setText(holder.itemView.getContext()
-                .getString(R.string.buy_price, item.getPrice()));
+        Species favorite = Species.byId(item.getFavoriteOf());
+        if (favorite != null) {
+            holder.favorite.setText(context.getString(R.string.item_favorite,
+                    context.getString(favorite.nameRes)));
+            holder.favorite.setTextColor(context.getColor(
+                    favorite.id.equals(current.id) ? R.color.secondary_dark
+                            : R.color.text_secondary));
+            holder.favorite.setVisibility(View.VISIBLE);
+        } else {
+            holder.favorite.setVisibility(View.GONE);
+        }
+
+        holder.buyButton.setText(context.getString(R.string.buy_price, item.getPrice()));
         holder.buyButton.setEnabled(!buying);
         holder.buyButton.setOnClickListener(v -> {
             if (!buying) {
@@ -98,6 +115,7 @@ public class ShopAdapter extends RecyclerView.Adapter<ShopAdapter.ShopViewHolder
         final TextView name;
         final TextView description;
         final TextView effect;
+        final TextView favorite;
         final MaterialButton buyButton;
 
         ShopViewHolder(@NonNull View itemView) {
@@ -107,6 +125,7 @@ public class ShopAdapter extends RecyclerView.Adapter<ShopAdapter.ShopViewHolder
             name = itemView.findViewById(R.id.itemName);
             description = itemView.findViewById(R.id.itemDescription);
             effect = itemView.findViewById(R.id.itemEffect);
+            favorite = itemView.findViewById(R.id.itemFavorite);
             buyButton = itemView.findViewById(R.id.buyButton);
         }
     }

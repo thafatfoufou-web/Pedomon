@@ -9,18 +9,26 @@ public final class PetRules {
     public static final String STATE_HUNGRY = "hungry";
     public static final String STATE_SAD = "sad";
 
+    private static final float LOW_THRESHOLD = 40f;
+
     private PetRules() {
     }
 
     /**
-     * L'état dépend uniquement des statistiques du compagnon.
+     * Faim basse = affamé, bonheur bas = triste.
+     * Si les deux sont bas, la statistique la plus basse décide.
      */
     public static String getState(float hunger, float happiness) {
-        if (hunger < 30f || happiness < 30f) {
-            return STATE_SAD;
+        boolean hungry = hunger < LOW_THRESHOLD;
+        boolean sad = happiness < LOW_THRESHOLD;
+        if (hungry && sad) {
+            return hunger <= happiness ? STATE_HUNGRY : STATE_SAD;
         }
-        if (hunger < 60f || happiness < 60f) {
+        if (hungry) {
             return STATE_HUNGRY;
+        }
+        if (sad) {
+            return STATE_SAD;
         }
         return STATE_HAPPY;
     }
