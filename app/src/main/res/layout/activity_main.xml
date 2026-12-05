@@ -123,12 +123,18 @@
                 android:orientation="horizontal"
                 android:padding="16dp">
 
-                <ImageView
-                    android:id="@+id/petImage"
+                <FrameLayout
+                    android:id="@+id/petContainer"
                     android:layout_width="110dp"
-                    android:layout_height="110dp"
-                    android:contentDescription="@string/pet_happy"
-                    android:src="@drawable/pet_happy" />
+                    android:layout_height="110dp">
+
+                    <ImageView
+                        android:id="@+id/petImage"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/pet_happy" />
+                </FrameLayout>
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -163,6 +169,15 @@
                         android:text="@string/pet_happy_message"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/petTrait"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/secondary_dark"
+                        android:textSize="12sp"
+                        android:textStyle="italic" />
 
                     <LinearLayout
                         android:layout_width="match_parent"

@@ -3,6 +3,7 @@ package com.example.pedomon.adapters;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -48,7 +49,17 @@ public class ShopAdapter extends RecyclerView.Adapter<ShopAdapter.ShopViewHolder
     @Override
     public void onBindViewHolder(@NonNull ShopViewHolder holder, int position) {
         ShopItem item = items.get(position);
-        holder.emoji.setText(item.getEmoji());
+
+        if (item.getIconRes() != 0) {
+            holder.icon.setImageResource(item.getIconRes());
+            holder.icon.setVisibility(View.VISIBLE);
+            holder.emoji.setVisibility(View.GONE);
+        } else {
+            holder.emoji.setText(item.getEmoji());
+            holder.emoji.setVisibility(View.VISIBLE);
+            holder.icon.setVisibility(View.GONE);
+        }
+
         holder.name.setText(item.getName());
         holder.description.setText(item.getDescription());
 
@@ -82,6 +93,7 @@ public class ShopAdapter extends RecyclerView.Adapter<ShopAdapter.ShopViewHolder
     }
 
     static class ShopViewHolder extends RecyclerView.ViewHolder {
+        final ImageView icon;
         final TextView emoji;
         final TextView name;
         final TextView description;
@@ -90,6 +102,7 @@ public class ShopAdapter extends RecyclerView.Adapter<ShopAdapter.ShopViewHolder
 
         ShopViewHolder(@NonNull View itemView) {
             super(itemView);
+            icon = itemView.findViewById(R.id.itemIcon);
             emoji = itemView.findViewById(R.id.itemEmoji);
             name = itemView.findViewById(R.id.itemName);
             description = itemView.findViewById(R.id.itemDescription);

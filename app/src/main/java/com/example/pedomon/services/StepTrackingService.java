@@ -132,6 +132,7 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
 
     private void stopTracking() {
         unregisterSensor();
+        repository.flush();
         isRunning = false;
         preferences.edit().putBoolean(Constants.KEY_TRACKING_ENABLED, false).apply();
         broadcastTrackingState(false);
@@ -239,10 +240,8 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
     public void onDestroy() {
         boolean wasRunning = isRunning;
         unregisterSensor();
+        repository.flush();
         isRunning = false;
-        if (preferences != null) {
-            preferences.edit().putBoolean(Constants.KEY_TRACKING_ENABLED, false).apply();
-        }
         if (wasRunning) {
             broadcastTrackingState(false);
         }
