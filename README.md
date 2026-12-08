@@ -36,7 +36,7 @@ A step-counting virtual pet game for Android, written in Java. You walk, your ph
 | Name | E-mail |
 |---|---|
 | thafat Boukirat | thafat.boukirat@cyu.etu.fr |
-| Raharimanana Tianantenaina | placeholder |
+| Raharimanana Tianantenaina | tianantenaina.raharimanana@cyu.etu.fr |
 
 **Repository:** https://github.com/thafatfoufou-web/Pedomon
 
