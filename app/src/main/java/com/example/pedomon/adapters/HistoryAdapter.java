@@ -15,10 +15,12 @@ import com.example.pedomon.utils.DateUtils;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Adapter de la liste de l'historique. */
 public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryViewHolder> {
 
     private final List<StepHistoryEntity> items = new ArrayList<>();
 
+    /** Remplace les jours affichés par la nouvelle liste. */
     public void setItems(List<StepHistoryEntity> history) {
         int oldSize = items.size();
         items.clear();
@@ -33,6 +35,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryV
         }
     }
 
+    /** Crée la carte d'un jour. */
     @NonNull
     @Override
     public HistoryViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -41,6 +44,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryV
         return new HistoryViewHolder(view);
     }
 
+    /** Remplit la carte avec la date, les pas et les pièces. */
     @Override
     public void onBindViewHolder(@NonNull HistoryViewHolder holder, int position) {
         StepHistoryEntity item = items.get(position);
@@ -51,6 +55,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryV
                 .getString(R.string.history_coins, item.getCoinsEarned()));
     }
 
+    /** Nombre de jours dans la liste. */
     @Override
     public int getItemCount() {
         return items.size();

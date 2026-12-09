@@ -1,8 +1,6 @@
 package com.example.pedomon.utils;
 
-/**
- * Règles simples pour l'état et la décroissance du compagnon.
- */
+/** Règles pour l'état du compagnon et la baisse des jauges. */
 public final class PetRules {
 
     public static final String STATE_HAPPY = "happy";
@@ -15,8 +13,8 @@ public final class PetRules {
     }
 
     /**
-     * Faim basse = affamé, bonheur bas = triste.
-     * Si les deux sont bas, la statistique la plus basse décide.
+     * Donne l'état du compagnon. Si la faim et le bonheur sont bas tous les deux, la jauge la
+     * plus basse décide.
      */
     public static String getState(float hunger, float happiness) {
         boolean hungry = hunger < LOW_THRESHOLD;
@@ -33,9 +31,7 @@ public final class PetRules {
         return STATE_HAPPY;
     }
 
-    /**
-     * Retire une valeur selon le temps écoulé depuis la dernière mise à jour.
-     */
+    /** Fait baisser une jauge selon le temps passé depuis la dernière mise à jour. */
     public static float decay(float value, float decayPerHour, long elapsedMillis) {
         if (elapsedMillis <= 0) {
             return value;
@@ -44,6 +40,7 @@ public final class PetRules {
         return Math.max(0f, value - decayPerHour * hours);
     }
 
+    /** Ajoute un gain en gardant la jauge entre 0 et 100. */
     public static float addAndClamp(float value, int gain) {
         return Math.max(0f, Math.min(Constants.MAX_STAT_VALUE, value + gain));
     }

@@ -20,6 +20,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
+/** Réglages : sensibilité, intervalle entre les pas, langue, sons et musique. */
 public class SettingsActivity extends AppCompatActivity {
 
     private static final float THRESHOLD_MIN = 0.5f;
@@ -38,6 +39,7 @@ public class SettingsActivity extends AppCompatActivity {
     private TextView aboutText;
     private MaterialButton saveButton;
 
+    /** Crée l'écran : charge les réglages enregistrés et branche les contrôles. */
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -121,16 +123,15 @@ public class SettingsActivity extends AppCompatActivity {
         musicSwitch.setOnCheckedChangeListener((b, on) -> AudioSettings.setMusicOn(this, on));
     }
 
+    /** Remet les textes à jour quand la langue change. */
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         updateLocalizedTexts();
     }
 
+    /** Remet tous les textes dans la langue choisie. */
     private void updateLocalizedTexts() {
-        if (toolbar == null) {
-            return;
-        }
         toolbar.setTitle(R.string.settings_title);
         ((TextView) findViewById(R.id.thresholdLabel)).setText(R.string.settings_threshold);
         ((TextView) findViewById(R.id.thresholdDescription))
@@ -152,6 +153,7 @@ public class SettingsActivity extends AppCompatActivity {
         updateIntervalLabel();
     }
 
+    /** Colore en orange le bouton de la langue choisie. */
     private void updateLanguageToggleColors(int checkedId) {
         boolean frenchSelected = checkedId == R.id.languageFrench;
         int orange = getColor(R.color.secondary);
@@ -170,17 +172,20 @@ public class SettingsActivity extends AppCompatActivity {
         englishButton.setStrokeColor(ColorStateList.valueOf(orange));
     }
 
+    /** Affiche la valeur de sensibilité choisie. */
     private void updateThresholdLabel() {
         float threshold = THRESHOLD_MIN + thresholdSeek.getProgress() * THRESHOLD_STEP;
         thresholdValue.setText(getString(R.string.settings_threshold_value, threshold));
     }
 
+    /** Affiche l'intervalle choisi. */
     private void updateIntervalLabel() {
         int interval = Constants.MIN_CADENCE_INTERVAL_MS
                 + intervalSeek.getProgress() * INTERVAL_STEP;
         intervalValue.setText(getString(R.string.settings_interval_value, interval));
     }
 
+    /** Enregistre la sensibilité et l'intervalle. Ils servent au prochain démarrage du suivi. */
     private void saveSettings() {
         float threshold = THRESHOLD_MIN + thresholdSeek.getProgress() * THRESHOLD_STEP;
         int interval = Constants.MIN_CADENCE_INTERVAL_MS
@@ -191,17 +196,13 @@ public class SettingsActivity extends AppCompatActivity {
                 .putInt(Constants.KEY_MIN_STEP_INTERVAL, interval)
                 .apply();
 
-        int checkedLanguage = languageToggle.getCheckedButtonId();
-        String language = checkedLanguage == R.id.languageEnglish
-                ? Constants.LANGUAGE_ENGLISH : Constants.LANGUAGE_FRENCH;
-        preferences.edit().putString(Constants.KEY_LANGUAGE, language).apply();
-
         Toast.makeText(this, R.string.settings_saved, Toast.LENGTH_SHORT).show();
         if (preferences.getBoolean(Constants.KEY_TRACKING_ENABLED, false)) {
             Toast.makeText(this, R.string.tracking_restart_note, Toast.LENGTH_LONG).show();
         }
     }
 
+    /** Listener de SeekBar vide, pour ne redéfinir que la méthode dont on a besoin. */
     private static class SimpleSeekListener implements SeekBar.OnSeekBarChangeListener {
         @Override
         public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {

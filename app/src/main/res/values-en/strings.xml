@@ -60,7 +60,6 @@
     <string name="purchase_failed">The purchase could not be completed.</string>
     <string name="steps_format">%1$d steps</string>
     <string name="history_empty">No history yet.</string>
-    <string name="shop_empty">No items available.</string>
     <string name="close">Close</string>
 
     <string name="sensor_missing_title">Accelerometer unavailable</string>
@@ -99,7 +98,6 @@
     <string name="remove_pet_message">The companion will be removed. Your steps and PawCoins will be kept.</string>
     <string name="remove_pet_confirm">Remove</string>
     <string name="remove_pet_success">Companion removed.</string>
-    <string name="add_pet">Add a companion</string>
     <string name="settings_language">Language</string>
     <string name="language_french">Français</string>
     <string name="language_english">English</string>

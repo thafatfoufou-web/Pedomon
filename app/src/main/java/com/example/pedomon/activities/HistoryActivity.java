@@ -15,11 +15,13 @@ import com.example.pedomon.adapters.HistoryAdapter;
 import com.example.pedomon.repository.PedomonRepository;
 import com.google.android.material.appbar.MaterialToolbar;
 
+/** Historique : une carte par jour avec les pas et les PawCoins gagnés. */
 public class HistoryActivity extends AppCompatActivity {
 
     private HistoryAdapter adapter;
     private View emptyView;
 
+    /** Crée l'écran et charge l'historique. */
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -41,6 +43,7 @@ public class HistoryActivity extends AppCompatActivity {
         });
     }
 
+    /** Remet les textes à jour quand la langue change. */
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);

@@ -22,16 +22,14 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Point central pour lire et modifier les données du jeu.
- * Toutes les opérations Room passent par un seul thread en arrière-plan.
+ * Classe centrale pour lire et modifier les données du jeu. Tout passe par un seul thread en
+ * arrière-plan.
  */
 public class PedomonRepository {
 
     private static final String TAG = "PedomonRepository";
 
     public static final String ERROR_INSUFFICIENT_COINS = "insufficient_coins";
-    public static final String ERROR_NO_PET = "no_pet";
-    public static final String ERROR_UNKNOWN = "unknown";
 
     private static final int FLUSH_EVERY_STEPS = 10;
     private static final long FLUSH_EVERY_MS = 5000;
@@ -52,15 +50,18 @@ public class PedomonRepository {
     private int pendingSteps = 0;
     private long lastFlush = 0;
 
+    /** Pour récupérer un résultat sur le thread principal. */
     public interface DataCallback<T> {
         void onResult(T result);
     }
 
+    /** Constructeur privé, on passe par getInstance. */
     private PedomonRepository(Context context) {
         this.context = context;
         database = AppDatabase.getInstance(context);
     }
 
+    /** Renvoie l'unique instance (singleton). */
     public static PedomonRepository getInstance(Context context) {
         if (instance == null) {
             synchronized (PedomonRepository.class) {
@@ -72,6 +73,10 @@ public class PedomonRepository {
         return instance;
     }
 
+    /**
+     * Lance une tâche sur le thread de fond puis envoie le résultat au thread principal. Si ça
+     * plante le résultat est null.
+     */
     private <T> void runAsync(Callable<T> task, DataCallback<T> callback) {
         executor.execute(() -> {
             T result = null;
@@ -87,6 +92,7 @@ public class PedomonRepository {
         });
     }
 
+    /** Lit le portefeuille, ou le crée s'il n'existe pas encore. */
     private WalletEntity loadWallet() {
         WalletEntity wallet = database.walletDao().getWallet();
         if (wallet == null) {
@@ -96,7 +102,10 @@ public class PedomonRepository {
         return wallet;
     }
 
-    /** Charge le cache pour aujourd'hui (et écrit l'ancien jour si on a changé de date). */
+    /**
+     * Charge en mémoire les pas du jour. Si la date a changé, on sauvegarde d'abord l'ancien
+     * jour.
+     */
     private void loadCache(String today) {
         if (cacheLoaded && today.equals(cacheDate)) {
             return;
@@ -113,7 +122,7 @@ public class PedomonRepository {
         cacheLoaded = true;
     }
 
-    /** Écrit le cache dans la base. À appeler uniquement depuis le thread "executor". */
+    /** Écrit le cache dans la base. À appeler seulement depuis le thread de fond. */
     private void flushNow() {
         if (!cacheLoaded || pendingSteps == 0) {
             return;
@@ -136,7 +145,7 @@ public class PedomonRepository {
         lastFlush = System.currentTimeMillis();
     }
 
-    /** Appelé par le service quand le suivi s'arrête. */
+    /** Sauvegarde les pas en attente (appelé quand le suivi s'arrête). */
     public void flush() {
         executor.execute(() -> {
             try {
@@ -147,6 +156,7 @@ public class PedomonRepository {
         });
     }
 
+    /** Donne les pas, le solde et les pièces du jour. */
     public void getTodaySummary(DataCallback<TodaySummary> callback) {
         runAsync(() -> {
             loadCache(DateUtils.todayKey());
@@ -154,6 +164,10 @@ public class PedomonRepository {
         }, callback);
     }
 
+    /**
+     * Ajoute un pas et calcule les pièces gagnées. On sauvegarde tous les 10 pas ou toutes les
+     * 5 secondes.
+     */
     public void addStep(DataCallback<StepUpdate> callback) {
         runAsync(() -> {
             loadCache(DateUtils.todayKey());
@@ -169,10 +183,11 @@ public class PedomonRepository {
             if (pendingSteps >= FLUSH_EVERY_STEPS || now - lastFlush >= FLUSH_EVERY_MS) {
                 flushNow();
             }
-            return new StepUpdate(cacheSteps, cacheBalance, cacheCoins, delta);
+            return new StepUpdate(cacheSteps, cacheBalance, cacheCoins);
         }, callback);
     }
 
+    /** Renvoie le compagnon avec ses jauges mises à jour selon le temps passé. */
     public void getPet(DataCallback<PetEntity> callback) {
         runAsync(() -> database.runInTransaction(() -> {
             PetEntity pet = database.petDao().getPet();
@@ -197,6 +212,7 @@ public class PedomonRepository {
         }), callback);
     }
 
+    /** Crée le compagnon (80 de faim et de bonheur au départ). */
     public void createPet(String name, DataCallback<PetEntity> callback) {
         runAsync(() -> {
             String finalName = name == null ? "" : name.trim();
@@ -213,6 +229,7 @@ public class PedomonRepository {
         }, callback);
     }
 
+    /** Supprime le compagnon. Les pas et les PawCoins restent. */
     public void removePet(DataCallback<Boolean> callback) {
         runAsync(() -> {
             database.petDao().deletePet();
@@ -220,6 +237,7 @@ public class PedomonRepository {
         }, callback);
     }
 
+    /** Caresse : met les jauges à jour puis ajoute du bonheur. */
     public void petPet(float happinessGain, DataCallback<PetEntity> callback) {
         runAsync(() -> database.runInTransaction(() -> {
             PetEntity pet = database.petDao().getPet();
@@ -240,24 +258,29 @@ public class PedomonRepository {
         }), callback);
     }
 
+    /**
+     * Achète un article : vérifie le solde puis retire le prix. L'article est ajouté à
+     * l'inventaire par l'appelant.
+     */
     public void purchase(ShopItem item, DataCallback<PurchaseResult> callback) {
         runAsync(() -> {
             flushNow();
-            cacheLoaded = false; // le solde va changer : on relira la base ensuite
+            cacheLoaded = false;
 
             return database.runInTransaction(() -> {
                 WalletEntity wallet = loadWallet();
                 if (wallet.getBalance() < item.getPrice()) {
                     return new PurchaseResult(false, ERROR_INSUFFICIENT_COINS,
-                            wallet.getBalance(), null);
+                            wallet.getBalance());
                 }
                 wallet.setBalance(wallet.getBalance() - item.getPrice());
                 database.walletDao().update(wallet);
-                return new PurchaseResult(true, null, wallet.getBalance(), null);
+                return new PurchaseResult(true, null, wallet.getBalance());
             });
         }, callback);
     }
 
+    /** Donne un article au compagnon (effet doublé pour l'espèce favorite). */
     public void useItem(ShopItem item, DataCallback<PetEntity> callback) {
         runAsync(() -> database.runInTransaction(() -> {
             PetEntity pet = database.petDao().getPet();
@@ -282,6 +305,8 @@ public class PedomonRepository {
             return pet;
         }), callback);
     }
+
+    /** Renvoie l'historique, du jour le plus récent au plus ancien. */
     public void getHistory(DataCallback<List<StepHistoryEntity>> callback) {
         runAsync(() -> {
             flushNow();
@@ -289,6 +314,7 @@ public class PedomonRepository {
         }, callback);
     }
 
+    /** Pas, solde et pièces d'aujourd'hui. */
     public static class TodaySummary {
         public final int steps;
         public final int balance;
@@ -301,31 +327,29 @@ public class PedomonRepository {
         }
     }
 
+    /** Totaux après un nouveau pas. */
     public static class StepUpdate {
         public final int steps;
         public final int balance;
         public final int coinsEarned;
-        public final int coinsAdded;
 
-        public StepUpdate(int steps, int balance, int coinsEarned, int coinsAdded) {
+        public StepUpdate(int steps, int balance, int coinsEarned) {
             this.steps = steps;
             this.balance = balance;
             this.coinsEarned = coinsEarned;
-            this.coinsAdded = coinsAdded;
         }
     }
 
+    /** Résultat d'un achat. */
     public static class PurchaseResult {
         public final boolean success;
         public final String error;
         public final int newBalance;
-        public final PetEntity pet;
 
-        public PurchaseResult(boolean success, String error, int newBalance, PetEntity pet) {
+        public PurchaseResult(boolean success, String error, int newBalance) {
             this.success = success;
             this.error = error;
             this.newBalance = newBalance;
-            this.pet = pet;
         }
     }
 }

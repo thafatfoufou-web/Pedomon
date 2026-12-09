@@ -18,8 +18,10 @@ import com.google.android.material.button.MaterialButton;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Adapter de la liste des articles de la boutique. */
 public class ShopAdapter extends RecyclerView.Adapter<ShopAdapter.ShopViewHolder> {
 
+    /** Appelé quand on appuie sur le bouton Acheter. */
     public interface OnBuyListener {
         void onBuy(ShopItem item);
     }
@@ -28,11 +30,13 @@ public class ShopAdapter extends RecyclerView.Adapter<ShopAdapter.ShopViewHolder
     private final OnBuyListener listener;
     private boolean buying = false;
 
+    /** Copie les articles dans l'adapter. */
     public ShopAdapter(List<ShopItem> shopItems, OnBuyListener listener) {
         items.addAll(shopItems);
         this.listener = listener;
     }
 
+    /** Active ou désactive les boutons pendant un achat. */
     public void setBuying(boolean buying) {
         this.buying = buying;
         if (!items.isEmpty()) {
@@ -40,6 +44,7 @@ public class ShopAdapter extends RecyclerView.Adapter<ShopAdapter.ShopViewHolder
         }
     }
 
+    /** Crée la carte d'un article. */
     @NonNull
     @Override
     public ShopViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -48,22 +53,14 @@ public class ShopAdapter extends RecyclerView.Adapter<ShopAdapter.ShopViewHolder
         return new ShopViewHolder(view);
     }
 
+    /** Remplit la carte : icône, textes, effets pour l'espèce actuelle, favori et prix. */
     @Override
     public void onBindViewHolder(@NonNull ShopViewHolder holder, int position) {
         ShopItem item = items.get(position);
         Context context = holder.itemView.getContext();
         Species current = Species.current(context);
 
-        if (item.getIconRes() != 0) {
-            holder.icon.setImageResource(item.getIconRes());
-            holder.icon.setVisibility(View.VISIBLE);
-            holder.emoji.setVisibility(View.GONE);
-        } else {
-            holder.emoji.setText(item.getEmoji());
-            holder.emoji.setVisibility(View.VISIBLE);
-            holder.icon.setVisibility(View.GONE);
-        }
-
+        holder.icon.setImageResource(item.getIconRes());
         holder.name.setText(item.getName());
         holder.description.setText(item.getDescription());
 
@@ -104,6 +101,7 @@ public class ShopAdapter extends RecyclerView.Adapter<ShopAdapter.ShopViewHolder
         });
     }
 
+    /** Nombre d'articles dans la liste. */
     @Override
     public int getItemCount() {
         return items.size();
@@ -111,7 +109,6 @@ public class ShopAdapter extends RecyclerView.Adapter<ShopAdapter.ShopViewHolder
 
     static class ShopViewHolder extends RecyclerView.ViewHolder {
         final ImageView icon;
-        final TextView emoji;
         final TextView name;
         final TextView description;
         final TextView effect;
@@ -121,7 +118,6 @@ public class ShopAdapter extends RecyclerView.Adapter<ShopAdapter.ShopViewHolder
         ShopViewHolder(@NonNull View itemView) {
             super(itemView);
             icon = itemView.findViewById(R.id.itemIcon);
-            emoji = itemView.findViewById(R.id.itemEmoji);
             name = itemView.findViewById(R.id.itemName);
             description = itemView.findViewById(R.id.itemDescription);
             effect = itemView.findViewById(R.id.itemEffect);

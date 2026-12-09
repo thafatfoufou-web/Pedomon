@@ -11,10 +11,12 @@ import com.example.pedomon.R;
 import com.example.pedomon.utils.Constants;
 import com.google.android.material.appbar.MaterialToolbar;
 
+/** Écran qui explique comment marche le jeu. */
 public class HowItWorksActivity extends AppCompatActivity {
 
     private MaterialToolbar toolbar;
 
+    /** Crée l'écran d'explication. */
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -25,12 +27,14 @@ public class HowItWorksActivity extends AppCompatActivity {
         updateLocalizedTexts();
     }
 
+    /** Remet les textes à jour quand la langue change. */
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         updateLocalizedTexts();
     }
 
+    /** Remplit les textes. Les chiffres viennent de Constants pour rester justes. */
     private void updateLocalizedTexts() {
         toolbar.setTitle(R.string.how_title);
         setText(R.id.howHeroTitle, R.string.how_hero_title);
@@ -52,10 +56,12 @@ public class HowItWorksActivity extends AppCompatActivity {
         setText(R.id.howTipBody, R.string.how_tip_body);
     }
 
+    /** Met un texte à partir d'une ressource. */
     private void setText(int viewId, int stringId) {
         ((TextView) findViewById(viewId)).setText(stringId);
     }
 
+    /** Met un texte déjà construit. */
     private void setText(int viewId, CharSequence text) {
         ((TextView) findViewById(viewId)).setText(text);
     }

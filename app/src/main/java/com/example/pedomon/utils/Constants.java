@@ -8,9 +8,7 @@ import com.example.pedomon.models.ShopItem;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Valeurs de configuration du jeu et du suivi.
- */
+/** Les constantes du jeu et du suivi des pas. */
 public final class Constants {
 
     private Constants() {
@@ -49,6 +47,7 @@ public final class Constants {
     public static final String EXTRA_DAILY_EARNED = "daily_earned";
     public static final String EXTRA_ERROR = "error";
 
+    /** Les articles généraux de la boutique (nourriture et jouets). */
     public static List<ShopItem> shopItems(Context c) {
         return Arrays.asList(
                 new ShopItem(c.getString(R.string.item_biscuit_name),

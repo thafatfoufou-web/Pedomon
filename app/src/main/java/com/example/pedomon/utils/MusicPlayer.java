@@ -7,9 +7,9 @@ import android.media.MediaPlayer;
 import com.example.pedomon.R;
 
 /**
- * Musique de fond (MediaPlayer, longue durée, en boucle).
- * Économie d'énergie : jamais lancée si la batterie est basse, ni si une autre
- * application joue déjà de la musique, et libérée dès que l'écran disparaît.
+ * Musique de fond avec MediaPlayer, en boucle. Elle ne démarre pas si la batterie est basse ou
+ * si une autre appli joue déjà de la musique, et elle est libérée quand l'écran n'est plus
+ * visible.
  */
 public final class MusicPlayer {
 
@@ -20,6 +20,10 @@ public final class MusicPlayer {
     private MusicPlayer() {
     }
 
+    /**
+     * Lance la musique, sauf si elle est désactivée, si la batterie est basse ou si une autre
+     * appli joue déjà.
+     */
     public static synchronized void start(Context context) {
         if (player != null || !AudioSettings.isMusicOn(context)) {
             return;
@@ -40,6 +44,7 @@ public final class MusicPlayer {
         player.start();
     }
 
+    /** Arrête la musique et libère le lecteur. */
     public static synchronized void stop() {
         if (player != null) {
             player.release();

@@ -30,9 +30,8 @@ import com.example.pedomon.utils.BatteryHelper;
 import com.example.pedomon.utils.Constants;
 
 /**
- * Service de premier plan qui garde l'accéléromètre actif quand l'application
- * est en arrière-plan ou quand l'écran est éteint.
- * Il adapte sa consommation selon le niveau de batterie.
+ * Service au premier plan qui compte les pas même quand l'appli est en arrière-plan ou l'écran
+ * éteint. Il change son rythme selon la batterie.
  */
 public class StepTrackingService extends Service implements StepDetector.StepListener {
 
@@ -64,6 +63,7 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
     private int coins = 0;
     private long lastNotificationUpdate = 0;
 
+    /** Réagit aux changements de batterie. */
     private final BroadcastReceiver batteryReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -71,6 +71,7 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         }
     };
 
+    /** Prépare le dépôt de données, le capteur et le canal de notification. */
     @Override
     public void onCreate() {
         super.onCreate();
@@ -83,6 +84,10 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         createNotificationChannel();
     }
 
+    /**
+     * Reçoit les ordres START et STOP. Sans intent (service relancé par le système) on reprend
+     * le suivi.
+     */
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent == null ? ACTION_START : intent.getAction();
@@ -96,6 +101,10 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         return START_STICKY;
     }
 
+    /**
+     * Passe au premier plan puis démarre le capteur. On ne démarre pas s'il n'y a pas de
+     * capteur ou si la batterie est critique.
+     */
     private void startTracking() {
         batteryMode = BatteryHelper.mode(this);
 
@@ -115,13 +124,11 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         }
 
         if (accelerometer == null) {
-            preferences.edit().putBoolean(Constants.KEY_TRACKING_ENABLED, false).apply();
             sendSensorMissing();
             stopTracking();
             return;
         }
 
-        // Batterie presque vide : on ne démarre pas le capteur du tout.
         if (batteryMode == BatteryHelper.CRITICAL) {
             notifyPaused();
             stopTracking();
@@ -148,7 +155,7 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         });
     }
 
-    /** Enregistre le capteur avec une fréquence adaptée à la batterie. */
+    /** Branche le capteur, avec un rythme plus lent si la batterie est basse. */
     private boolean registerSensor() {
         float threshold = preferences.getFloat(Constants.KEY_STEP_THRESHOLD,
                 Constants.DEFAULT_STEP_THRESHOLD);
@@ -161,6 +168,7 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         return sensorRegistered;
     }
 
+    /** Commence à écouter la batterie. */
     private void registerBatteryReceiver() {
         if (batteryReceiverRegistered) {
             return;
@@ -171,6 +179,7 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         batteryReceiverRegistered = true;
     }
 
+    /** Arrête d'écouter la batterie. */
     private void unregisterBatteryReceiver() {
         if (batteryReceiverRegistered) {
             unregisterReceiver(batteryReceiver);
@@ -178,7 +187,10 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         }
     }
 
-    /** Réagit à un changement de niveau (normal, bas, critique). */
+    /**
+     * Change le rythme du capteur quand le mode de batterie change. En mode critique on arrête
+     * le suivi.
+     */
     private void applyBatteryMode(int newMode) {
         if (!isRunning || newMode == batteryMode) {
             return;
@@ -200,6 +212,7 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         updateNotification();
     }
 
+    /** Arrête tout : capteur, receiver, sauvegarde des pas et notification. */
     private void stopTracking() {
         unregisterBatteryReceiver();
         unregisterSensor();
@@ -211,6 +224,7 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         stopSelf();
     }
 
+    /** Débranche le capteur. */
     private void unregisterSensor() {
         if (sensorRegistered && sensorManager != null && stepDetector != null) {
             sensorManager.unregisterListener(stepDetector);
@@ -218,6 +232,10 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         }
     }
 
+    /**
+     * Appelée à chaque pas : on l'envoie au dépôt, on prévient l'écran d'accueil et on met la
+     * notification à jour de temps en temps.
+     */
     @Override
     public void onStep() {
         repository.addStep(update -> {
@@ -244,6 +262,7 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         });
     }
 
+    /** Met à jour la notification de suivi. */
     private void updateNotification() {
         NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (manager != null) {
@@ -251,6 +270,7 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         }
     }
 
+    /** Construit la notification avec les pas, les pièces et le bouton Arrêter. */
     private Notification buildNotification(int currentCoins) {
         Intent openIntent = new Intent(this, MainActivity.class);
         openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -279,7 +299,7 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         return builder.build();
     }
 
-    /** Prévient le joueur que le suivi s'est arrêté pour économiser la batterie. */
+    /** Prévient que le suivi s'est arrêté pour économiser la batterie. */
     private void notifyPaused() {
         NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (manager == null) {
@@ -299,6 +319,7 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         manager.notify(PAUSED_NOTIFICATION_ID, notification);
     }
 
+    /** Crée le canal de notification (obligatoire depuis Android 8). */
     private void createNotificationChannel() {
         NotificationChannel channel = new NotificationChannel(
                 CHANNEL_ID,
@@ -312,12 +333,14 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         }
     }
 
+    /** Prévient l'écran d'accueil qu'il n'y a pas d'accéléromètre. */
     private void sendSensorMissing() {
         Intent intent = new Intent(Constants.ACTION_SENSOR_MISSING);
         intent.setPackage(getPackageName());
         sendBroadcast(intent);
     }
 
+    /** Envoie un message d'erreur à l'écran d'accueil. */
     private void sendError(String message) {
         Intent intent = new Intent(Constants.ACTION_TRACKING_ERROR);
         intent.setPackage(getPackageName());
@@ -325,6 +348,7 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         sendBroadcast(intent);
     }
 
+    /** Dit à l'écran d'accueil si le suivi tourne ou non. */
     private void broadcastTrackingState(boolean running) {
         Intent intent = new Intent(Constants.ACTION_TRACKING_STATE);
         intent.setPackage(getPackageName());
@@ -332,6 +356,7 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         sendBroadcast(intent);
     }
 
+    /** Nettoie quand le service est détruit. */
     @Override
     public void onDestroy() {
         boolean wasRunning = isRunning;
@@ -348,6 +373,7 @@ public class StepTrackingService extends Service implements StepDetector.StepLis
         super.onDestroy();
     }
 
+    /** Pas de liaison avec le service, il est seulement démarré. */
     @Nullable
     @Override
     public IBinder onBind(Intent intent) {

@@ -16,8 +16,13 @@ import com.example.pedomon.utils.Constants;
 
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Classe lancée au démarrage de l'appli. Elle applique la langue et planifie la vérification
+ * du compagnon.
+ */
 public class PedomonApplication extends Application {
 
+    /** Applique la langue choisie dans les réglages (français par défaut). */
     public static void applyLanguage(Context context) {
         SharedPreferences preferences = context.getSharedPreferences(
                 Constants.PREFS_NAME, Context.MODE_PRIVATE);
@@ -26,6 +31,10 @@ public class PedomonApplication extends Application {
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language));
     }
 
+    /**
+     * Au démarrage : on applique la langue et on planifie la vérification du compagnon toutes
+     * les 15 minutes.
+     */
     @Override
     public void onCreate() {
         super.onCreate();

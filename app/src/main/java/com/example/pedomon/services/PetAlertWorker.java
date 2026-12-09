@@ -26,8 +26,8 @@ import com.example.pedomon.utils.Constants;
 import com.example.pedomon.utils.PetRules;
 
 /**
- * Vérifie régulièrement l'état du compagnon et prévient le joueur
- * quand il a faim ou qu'il est triste.
+ * Vérifie de temps en temps l'état du compagnon et envoie une notification s'il a faim ou s'il
+ * est triste.
  */
 public class PetAlertWorker extends Worker {
 
@@ -37,10 +37,15 @@ public class PetAlertWorker extends Worker {
     private static final String KEY_LAST_STATE = "pet_alert_state";
     private static final long COOLDOWN_MS = 6L * 60 * 60 * 1000;
 
+    /** Constructeur demandé par WorkManager. */
     public PetAlertWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
     }
 
+    /**
+     * Calcule l'état actuel du compagnon et envoie une alerte s'il a faim ou s'il est triste.
+     * Pas plus d'une fois toutes les 6 heures pour le même état.
+     */
     @NonNull
     @Override
     public Result doWork() {
@@ -85,6 +90,7 @@ public class PetAlertWorker extends Worker {
         return Result.success();
     }
 
+    /** Crée le canal si besoin et affiche la notification. */
     private void send(Context context, String name, boolean hungry) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (manager == null) {

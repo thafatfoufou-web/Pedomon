@@ -59,6 +59,7 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Random;
 
+/** Écran d'accueil : pas du jour, PawCoins, compagnon et boutons vers les autres écrans. */
 public class MainActivity extends AppCompatActivity {
 
     private PedomonRepository repository;
@@ -94,6 +95,10 @@ public class MainActivity extends AppCompatActivity {
     private boolean receiverRegistered = false;
     private boolean pendingTrackingStart = false;
 
+    /**
+     * Réponse à la demande de permissions : si tout est accepté on lance le suivi, sinon on
+     * explique pourquoi.
+     */
     private final ActivityResultLauncher<String[]> permissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),
                     result -> {
@@ -110,10 +115,12 @@ public class MainActivity extends AppCompatActivity {
                         }
                     });
 
+    /** Demande de la permission des notifications. On n'a rien à faire avec la réponse. */
     private final ActivityResultLauncher<String> notificationLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(),
                     granted -> { });
 
+    /** Reçoit les messages du service : nouveaux pas, erreur, capteur absent et état du suivi. */
     private final BroadcastReceiver stepReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -147,6 +154,7 @@ public class MainActivity extends AppCompatActivity {
         }
     };
 
+    /** Crée l'écran : récupère les vues et branche les boutons. */
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -200,6 +208,7 @@ public class MainActivity extends AppCompatActivity {
         updateTrackingUi(preferences.getBoolean(Constants.KEY_TRACKING_ENABLED, false));
     }
 
+    /** Quand l'écran devient visible : on écoute le service et on charge les sons. */
     @Override
     protected void onStart() {
         super.onStart();
@@ -214,6 +223,7 @@ public class MainActivity extends AppCompatActivity {
         SoundEffects.load(this);
     }
 
+    /** Quand on revient sur l'écran : musique, données à jour et état du bouton de suivi. */
     @Override
     protected void onResume() {
         super.onResume();
@@ -228,6 +238,7 @@ public class MainActivity extends AppCompatActivity {
         updateTrackingUi(running);
     }
 
+    /** Si la langue change, on remet les textes à jour sans recréer l'activité. */
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
@@ -235,6 +246,7 @@ public class MainActivity extends AppCompatActivity {
         refreshAll();
     }
 
+    /** Remet tous les textes dans la langue choisie. */
     private void updateLocalizedTexts() {
         ((MaterialButton) findViewById(R.id.howItWorksButton))
                 .setText(R.string.how_it_works);
@@ -248,6 +260,10 @@ public class MainActivity extends AppCompatActivity {
         updateTrackingUi(StepTrackingService.isRunning);
     }
 
+    /**
+     * Quand l'écran n'est plus visible, on arrête musique, sons, animations et receiver pour
+     * ne rien gaspiller.
+     */
     @Override
     protected void onStop() {
         MusicPlayer.stop();
@@ -260,6 +276,7 @@ public class MainActivity extends AppCompatActivity {
         super.onStop();
     }
 
+    /** Vérifie que le téléphone a un accéléromètre. Sinon le suivi est bloqué. */
     private void checkSensor() {
         SensorManager manager = (SensorManager) getSystemService(SENSOR_SERVICE);
         sensorAvailable = manager != null
@@ -270,6 +287,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /** Affiche le dialogue "pas d'accéléromètre" (un seul à la fois). */
     private void showSensorMissingDialog() {
         if (sensorDialogShowing || isFinishing()) {
             return;
@@ -283,6 +301,7 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
+    /** Renvoie les permissions qui manquent pour lancer le suivi. */
     private String[] missingTrackingPermissions() {
         List<String> permissions = new ArrayList<>();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
@@ -299,10 +318,12 @@ public class MainActivity extends AppCompatActivity {
         return permissions.toArray(new String[0]);
     }
 
+    /** Vrai si on a toutes les permissions. */
     private boolean hasTrackingPermissions() {
         return missingTrackingPermissions().length == 0;
     }
 
+    /** Clic sur démarrer : vérifie le capteur et les permissions, puis lance le service. */
     private void startTracking() {
         if (!sensorAvailable) {
             showSensorMissingDialog();
@@ -320,6 +341,7 @@ public class MainActivity extends AppCompatActivity {
         startTrackingService();
     }
 
+    /** Lance le service de suivi au premier plan. */
     private void startTrackingService() {
         try {
             Intent intent = new Intent(this, StepTrackingService.class);
@@ -333,6 +355,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /** Envoie l'ordre d'arrêt au service. */
     private void stopTracking() {
         Intent intent = new Intent(this, StepTrackingService.class);
         intent.setAction(StepTrackingService.ACTION_STOP);
@@ -340,11 +363,16 @@ public class MainActivity extends AppCompatActivity {
         setTrackingEnabled(false);
     }
 
+    /** Enregistre si le suivi est actif et met l'affichage à jour. */
     private void setTrackingEnabled(boolean enabled) {
         preferences.edit().putBoolean(Constants.KEY_TRACKING_ENABLED, enabled).apply();
         updateTrackingUi(enabled);
     }
 
+    /**
+     * Change le bouton et le statut selon que le suivi est actif ou pas (avec le mode éco si
+     * la batterie est basse).
+     */
     private void updateTrackingUi(boolean enabled) {
         if (enabled) {
             trackingButton.setText(R.string.stop_tracking);
@@ -358,6 +386,10 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Recharge les pas, les PawCoins et le compagnon. S'il n'y a pas de compagnon, on propose
+     * d'en choisir un.
+     */
     private void refreshAll() {
         repository.getTodaySummary(summary -> {
             if (summary == null) {
@@ -382,6 +414,7 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    /** Demande la permission des notifications une seule fois (Android 13 et plus). */
     private void askNotificationPermissionOnce() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             return;
@@ -397,6 +430,7 @@ public class MainActivity extends AppCompatActivity {
         notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
     }
 
+    /** Met à jour la barre des PawCoins gagnés aujourd'hui. */
     private void updateDailyProgress(int earned) {
         if (earned >= Constants.DAILY_COIN_CAP) {
             dailyEarned.setText(R.string.daily_cap_reached);
@@ -407,6 +441,10 @@ public class MainActivity extends AppCompatActivity {
         dailyProgress.setProgress(Math.min(earned, Constants.DAILY_COIN_CAP));
     }
 
+    /**
+     * Affiche le compagnon : nom, jauges, image et message selon son état. Il dort la nuit
+     * quand il est content.
+     */
     private void displayPet(PetEntity pet) {
         currentPet = pet;
         removePetButton.setVisibility(View.VISIBLE);
@@ -442,12 +480,16 @@ public class MainActivity extends AppCompatActivity {
         updateIdleAnimation(state, sleeping);
     }
 
+    /** Vrai entre 22h et 7h. */
     private boolean isNight() {
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         return hour >= 22 || hour < 7;
     }
 
-    /** Petit balancement permanent, arrêté quand l'écran n'est plus visible. */
+    /**
+     * Lance le balancement du compagnon selon son état. S'il dort, on affiche les Zzz et on
+     * joue le ronflement.
+     */
     private void updateIdleAnimation(String state, boolean sleeping) {
         stopIdleAnimation();
         float density = getResources().getDisplayMetrics().density;
@@ -477,9 +519,13 @@ public class MainActivity extends AppCompatActivity {
         petImage.setAlpha(sleeping ? 0.8f : 1f);
         if (sleeping) {
             showZzz(density);
+            SoundEffects.startSnore(this);
+        } else {
+            SoundEffects.stopSnore();
         }
     }
 
+    /** Affiche les Zzz en haut à droite du compagnon et les fait clignoter. */
     private void showZzz(float density) {
         if (zzzView == null) {
             zzzView = new TextView(this);
@@ -504,6 +550,7 @@ public class MainActivity extends AppCompatActivity {
         zzzAnimator.start();
     }
 
+    /** Arrête les animations et remet l'image à sa place. */
     private void stopIdleAnimation() {
         if (idleAnimator != null) {
             idleAnimator.cancel();
@@ -520,6 +567,7 @@ public class MainActivity extends AppCompatActivity {
         petImage.setAlpha(1f);
     }
 
+    /** Petit rebond quand on touche le compagnon. */
     private void bouncePet() {
         petImage.animate().cancel();
         petImage.animate().scaleX(1.12f).scaleY(1.12f).setDuration(100)
@@ -528,6 +576,10 @@ public class MainActivity extends AppCompatActivity {
                 .start();
     }
 
+    /**
+     * Quand on touche le compagnon : rebond et vibration, puis cœur, son et bonheur en plus
+     * s'il reste des charges.
+     */
     private void petPet() {
         bouncePet();
         petContainer.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
@@ -549,6 +601,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /** Fait apparaître un cœur qui monte et disparaît. */
     private void spawnHeart() {
         float density = getResources().getDisplayMetrics().density;
         int size = (int) (22 * density);
@@ -567,6 +620,7 @@ public class MainActivity extends AppCompatActivity {
                 .start();
     }
 
+    /** Texte des effets d'un article pour l'espèce actuelle (déjà doublé si c'est son favori). */
     private String effectText(ShopItem item, Species species) {
         float mult = item.multiplierFor(species.id);
         int hunger = Math.round(item.getHungerGain() * mult);
@@ -584,6 +638,7 @@ public class MainActivity extends AppCompatActivity {
         return text.toString();
     }
 
+    /** Ouvre l'inventaire, avec un bouton Donner pour chaque article. */
     private void showInventoryDialog() {
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_inventory, null);
         LinearLayout list = view.findViewById(R.id.inventoryList);
@@ -615,6 +670,7 @@ public class MainActivity extends AppCompatActivity {
         dialog.show();
     }
 
+    /** Donne un article au compagnon. Si ça ne marche pas, on remet l'article dans l'inventaire. */
     private void giveItem(ShopItem item) {
         if (currentPet == null) {
             Toast.makeText(this, R.string.need_pet, Toast.LENGTH_SHORT).show();
@@ -625,7 +681,7 @@ public class MainActivity extends AppCompatActivity {
         }
         repository.useItem(item, pet -> {
             if (pet == null) {
-                Inventory.add(this, item.getId()); // rien n'a été donné : on rend l'article
+                Inventory.add(this, item.getId());
                 return;
             }
             if (isFinishing() || isDestroyed()) {
@@ -639,6 +695,7 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    /** Demande confirmation avant de supprimer le compagnon. */
     private void confirmRemovePet() {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.remove_pet_title)
@@ -655,6 +712,7 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
+    /** Dialogue pour choisir l'espèce du compagnon. */
     private void showPickSpeciesDialog() {
         if (speciesDialogShowing || petDialogShowing || isFinishing()) {
             return;
@@ -687,6 +745,7 @@ public class MainActivity extends AppCompatActivity {
         dialog.show();
     }
 
+    /** Dialogue pour donner un nom au compagnon et le créer. */
     private void showCreatePetDialog() {
         if (petDialogShowing || isFinishing()) {
             return;

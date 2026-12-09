@@ -8,15 +8,14 @@ import android.hardware.SensorManager;
 import com.example.pedomon.utils.Constants;
 
 /**
- * Détection de pas à partir de l'accéléromètre.
- *
- * Le principe : on retire la gravité avec un filtre passe-bas, puis on détecte
- * les pics d'accélération. Le premier pic sert seulement de repère : un pas
- * n'est compté que si le pic suivant arrive dans une cadence de marche
- * (environ 1 à 3 pas par seconde). Les seuils restent réglables.
+ * Détection des pas avec l'accéléromètre. On enlève la gravité avec un filtre passe-bas puis
+ * on cherche les pics. Le premier pic sert de repère, et un pas est compté seulement si le pic
+ * suivant arrive à un rythme de marche (1 à 3 pas par seconde). Les seuils se règlent dans les
+ * paramètres.
  */
 public class StepDetector implements SensorEventListener {
 
+    /** Prévenu à chaque pas détecté. */
     public interface StepListener {
         void onStep();
     }
@@ -35,14 +34,18 @@ public class StepDetector implements SensorEventListener {
     private boolean peakActive = false;
     private long lastStepTime = 0;
 
+    /** threshold est la sensibilité et minIntervalMs le temps minimum entre deux pas. */
     public StepDetector(float threshold, long minIntervalMs, StepListener listener) {
         this.threshold = threshold;
         this.minIntervalMs = minIntervalMs;
         this.listener = listener;
         this.startTime = System.currentTimeMillis();
-        this.gravity = SensorManager.GRAVITY_EARTH;
     }
 
+    /**
+     * Appelée à chaque mesure : calcule l'accélération sans la gravité et repère les pics. Un
+     * choc trop violent est ignoré.
+     */
     @Override
     public void onSensorChanged(SensorEvent event) {
         if (event.sensor.getType() != Sensor.TYPE_ACCELEROMETER) {
@@ -54,7 +57,6 @@ public class StepDetector implements SensorEventListener {
         float z = event.values[2];
         float magnitude = (float) Math.sqrt(x * x + y * y + z * z);
 
-        // Un choc brutal (téléphone qui tombe, impact) ne doit pas compter.
         if (magnitude > MAX_MAGNITUDE) {
             peakActive = true;
             return;
@@ -71,6 +73,10 @@ public class StepDetector implements SensorEventListener {
         }
     }
 
+    /**
+     * Décide si un pic est un vrai pas : on ignore les 500 premières ms et il faut respecter
+     * la cadence de marche.
+     */
     private void handlePeak() {
         long now = System.currentTimeMillis();
         if (now - startTime < WARM_UP_MS) {
@@ -93,8 +99,8 @@ public class StepDetector implements SensorEventListener {
         listener.onStep();
     }
 
+    /** Pas utilisée. */
     @Override
     public void onAccuracyChanged(Sensor sensor, int accuracy) {
-        // Aucun traitement nécessaire.
     }
 }

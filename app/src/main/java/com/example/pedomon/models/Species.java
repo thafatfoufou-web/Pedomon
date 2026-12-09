@@ -9,6 +9,7 @@ import com.example.pedomon.utils.Constants;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Les espèces de compagnon, avec leurs images et leur vitesse de baisse des jauges. */
 public class Species {
 
     private static final String KEY_SPECIES = "pet_species_id";
@@ -52,6 +53,7 @@ public class Species {
                     R.drawable.pet_fox_sad, 0.7f, 1.3f)
     };
 
+    /** L'article spécial de cette espèce (son favori, effet doublé). */
     public List<ShopItem> specialItems(Context context) {
         List<ShopItem> list = new ArrayList<>();
         switch (id) {
@@ -86,6 +88,8 @@ public class Species {
         }
         return list;
     }
+
+    /** Cherche une espèce avec son id. Renvoie null si elle n'existe pas. */
     public static Species byId(String id) {
         for (Species s : ALL) {
             if (s.id.equals(id)) {
@@ -95,6 +99,7 @@ public class Species {
         return null;
     }
 
+    /** Espèce choisie par le joueur (l'ours par défaut). */
     public static Species current(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(
                 Constants.PREFS_NAME, Context.MODE_PRIVATE);
@@ -103,6 +108,7 @@ public class Species {
         return found != null ? found : ALL[0];
     }
 
+    /** Enregistre l'espèce choisie. */
     public static void save(Context context, Species species) {
         context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE)
                 .edit().putString(KEY_SPECIES, species.id).apply();

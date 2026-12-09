@@ -3,6 +3,7 @@ package com.example.pedomon.database;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
+/** Table du portefeuille (solde de PawCoins). */
 @Entity(tableName = "wallet")
 public class WalletEntity {
 

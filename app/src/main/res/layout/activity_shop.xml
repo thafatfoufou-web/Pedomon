@@ -51,15 +51,5 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:padding="10dp" />
-
-        <TextView
-            android:id="@+id/emptyView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="@string/shop_empty"
-            android:textColor="@color/text_secondary"
-            android:textSize="16sp"
-            android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>

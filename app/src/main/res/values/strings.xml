@@ -60,7 +60,6 @@
     <string name="purchase_failed">L\'achat n\'a pas pu être effectué.</string>
     <string name="steps_format" tools:ignore="PluralsCandidate">%1$d pas</string>
     <string name="history_empty">Aucun historique pour le moment.</string>
-    <string name="shop_empty">Aucun article disponible.</string>
     <string name="close">Fermer</string>
 
     <string name="sensor_missing_title">Accéléromètre indisponible</string>
@@ -99,7 +98,6 @@
     <string name="remove_pet_message">Le compagnon sera retiré. Vos pas et vos PawCoins seront conservés.</string>
     <string name="remove_pet_confirm">Supprimer</string>
     <string name="remove_pet_success">Compagnon supprimé.</string>
-    <string name="add_pet">Ajouter un compagnon</string>
     <string name="settings_language">Langue</string>
     <string name="language_french">Français</string>
     <string name="language_english">English</string>

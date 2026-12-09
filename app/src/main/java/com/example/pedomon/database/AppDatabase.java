@@ -11,6 +11,8 @@ import androidx.room.RoomDatabase;
         version = 1,
         exportSchema = false
 )
+
+/** Base de données Room de l'appli. */
 public abstract class AppDatabase extends RoomDatabase {
 
     private static volatile AppDatabase instance;
@@ -21,6 +23,7 @@ public abstract class AppDatabase extends RoomDatabase {
 
     public abstract StepHistoryDao stepHistoryDao();
 
+    /** Renvoie la base (une seule instance). */
     public static AppDatabase getInstance(Context context) {
         if (instance == null) {
             synchronized (AppDatabase.class) {

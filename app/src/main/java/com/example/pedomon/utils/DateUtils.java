@@ -4,9 +4,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/**
- * Aide pour manipuler les dates des historiques.
- */
+/** Fonctions pour les dates de l'historique. */
 public final class DateUtils {
 
     private static final DateTimeFormatter DISPLAY_FORMAT =
@@ -15,10 +13,12 @@ public final class DateUtils {
     private DateUtils() {
     }
 
+    /** Date d'aujourd'hui sous la forme 2026-12-09. */
     public static String todayKey() {
         return LocalDate.now().toString();
     }
 
+    /** Met la date en forme pour l'affichage, en français et avec une majuscule au début. */
     public static String formatForDisplay(String dateKey) {
         try {
             String text = LocalDate.parse(dateKey).format(DISPLAY_FORMAT);

@@ -1,17 +1,12 @@
 package com.example.pedomon.utils;
 
-/**
- * Calculs de l'économie PawCoins.
- */
+/** Calculs pour les PawCoins. */
 public final class EconomyRules {
 
     private EconomyRules() {
     }
 
-    /**
-     * Nombre total de PawCoins gagnés pour un nombre de pas dans la journée.
-     * Le plafond quotidien est appliqué ici.
-     */
+    /** Total de PawCoins gagnés pour un nombre de pas, avec le plafond du jour. */
     public static int coinsForSteps(int steps) {
         if (steps <= 0) {
             return 0;
@@ -20,14 +15,10 @@ public final class EconomyRules {
     }
 
     /**
-     * PawCoins à ajouter au portefeuille quand on passe de previousCoins à un
-     * nouveau nombre de pas. La valeur ne peut jamais être négative.
+     * PawCoins à ajouter quand on passe de previousCoins au nombre de pas actuel. Jamais
+     * négatif.
      */
     public static int coinDelta(int previousCoins, int steps) {
         return Math.max(0, coinsForSteps(steps) - previousCoins);
-    }
-
-    public static int clampStat(float value) {
-        return (int) Math.max(0, Math.min(Constants.MAX_STAT_VALUE, value));
     }
 }

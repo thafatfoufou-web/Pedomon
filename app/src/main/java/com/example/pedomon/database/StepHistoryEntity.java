@@ -4,6 +4,7 @@ import androidx.room.Entity;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+/** Table de l'historique : une ligne par jour. */
 @Entity(tableName = "step_history", indices = {@Index(value = "date", unique = true)})
 public class StepHistoryEntity {
 

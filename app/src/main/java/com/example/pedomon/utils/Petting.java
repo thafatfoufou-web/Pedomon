@@ -3,6 +3,7 @@ package com.example.pedomon.utils;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+/** Gère les caresses : 10 charges au maximum, une charge revient toutes les 15 secondes. */
 public class Petting {
 
     public static final float MAX_CHARGES = 10f;
@@ -12,7 +13,7 @@ public class Petting {
     private static final String KEY_CHARGES = "pet_charges";
     private static final String KEY_TIME = "pet_charges_time";
 
-    /** Consomme une charge si possible. Renvoie false si le compagnon est fatigué. */
+    /** Utilise une charge si possible. Renvoie false si le compagnon est fatigué. */
     public static boolean consume(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(
                 Constants.PREFS_NAME, Context.MODE_PRIVATE);
